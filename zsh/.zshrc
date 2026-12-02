@@ -93,7 +93,7 @@ ZSH_THEME_GIT_PROMPT_CLEAN=''
 PROMPT='%F{blue}%~%f $(git_prompt_info)› '
 
 # ls colors: directories blue, symlinks cyan, executables green
-export LSCOLORS="exfxcxdxbxegedabagacad"
+export LSCOLORS="exgxcxdxcxegedabagacad"
 zstyle ':completion:*' list-colors 'di=34:ln=36:ex=32'
 
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=8"
@@ -148,7 +148,9 @@ cproj() {
 alias p='cproj'
 
 # Widget form, bound to Ctrl-P (replaces the default up-line-or-history).
-# Redraws the prompt after cd so the new directory and git status show.
+# After cd it accepts an empty line instead of only resetting the prompt:
+# Oh My Zsh's async git_prompt_info is refreshed from precmd, which
+# reset-prompt doesn't run, so the old repo's branch would stay on screen.
 _cproj_widget() {
   local selected
   selected="$(_cproj_select)" || { zle reset-prompt; return 0; }
@@ -156,8 +158,7 @@ _cproj_widget() {
   cd "$HOME/Code/$selected" || { zle reset-prompt; return 1; }
 
   BUFFER=""
-  CURSOR=0
-  zle reset-prompt
+  zle accept-line
 }
 
 zle -N _cproj_widget
