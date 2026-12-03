@@ -36,6 +36,9 @@ vim.pack.add({
     "https://github.com/lewis6991/gitsigns.nvim",
     "https://github.com/christoomey/vim-tmux-navigator",
     { src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1") },
+    -- JSON schemas for jsonls (lsp/jsonls.lua); must be on the rtp before
+    -- vim.lsp.enable in init.lua. Data only, nothing to set up.
+    "https://github.com/b0o/SchemaStore.nvim",
 })
 
 require("plugins.theme")
