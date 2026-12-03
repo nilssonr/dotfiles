@@ -16,6 +16,7 @@ return {
                 library = { vim.env.VIMRUNTIME },
                 checkThirdParty = false,
             },
+            hint = { enable = true, semicolon = "Disable" },
             telemetry = { enable = false },
         },
     },

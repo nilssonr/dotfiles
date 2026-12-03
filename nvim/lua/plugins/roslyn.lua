@@ -1,15 +1,15 @@
 -- ===============================================================
 -- Roslyn — C#/Razor language server via roslyn.nvim
 -- ===============================================================
--- Loaded on FileType cs,razor. Configures the Roslyn DLL path,
+-- Loaded on FileType cs,razor. Configures the Roslyn server cmd,
 -- capabilities (no snippets), and diagnostic cleanup on detach.
 -- roslyn.nvim refreshes diagnostics itself once the project has loaded
 -- (workspace/projectInitializationComplete), so no re-analysis poke is needed.
 
-local dll = vim.fn.expand("~/.local/share/lsp/roslyn/content/LanguageServer/osx-arm64/Microsoft.CodeAnalysis.LanguageServer.dll")
-
-if vim.fn.filereadable(dll) ~= 1 then
-    vim.notify("Roslyn LS not found: " .. dll, vim.log.levels.WARN)
+-- Server: the roslyn-language-server dotnet tool, on PATH via ~/.dotnet/tools.
+-- Update with: dotnet tool update -g roslyn-language-server --prerelease
+if vim.fn.executable("roslyn-language-server") ~= 1 then
+    vim.notify("roslyn-language-server not found on PATH", vim.log.levels.WARN)
     return
 end
 
@@ -26,14 +26,14 @@ vim.api.nvim_create_autocmd("LspDetach", {
     end,
 })
 
--- Override roslyn.nvim's lsp/roslyn.lua cmd and merge our settings.
+-- Override roslyn.nvim's lsp/roslyn.lua cmd (which adds --daemon-mode)
+-- and merge our settings.
 -- This MUST run before roslyn.nvim's plugin/roslyn.lua is sourced: that
 -- file calls vim.lsp.enable("roslyn"), which starts the client for the
 -- current buffer straight away with whatever config exists at that moment.
 vim.lsp.config("roslyn", {
     cmd = {
-        "dotnet",
-        dll,
+        "roslyn-language-server",
         "--logLevel=Information",
         "--extensionLogDirectory=" .. vim.fn.stdpath("state"),
         "--stdio",

@@ -136,7 +136,14 @@ Formatter binaries (optional — conform falls back to LSP if absent):
 |--------- |---------- |---------|
 | Lua | stylua | `brew install stylua` |
 | Go | goimports (+ gofmt) | `go install golang.org/x/tools/cmd/goimports@latest` |
-| JS/TS/JSON/YAML/HTML/CSS/Markdown | prettierd / prettier | `npm i -g @fsouza/prettierd` |
+| Rust | rustfmt | `rustup component add rustfmt` |
+| Shell | shfmt | `brew install shfmt` |
+| JS/TS/JSON/YAML/HTML/CSS/Markdown | prettierd / prettier (YAML fallback: yamlls) | `brew install prettierd prettier` |
+| TOML | tombi (LSP) | installed with the language server |
+
+bash-language-server only formats with `shfmt` and only lints with `shellcheck`
+(`brew install shellcheck`); without them it advertises both and does nothing.
+yaml-language-server only formats because `lsp/yamlls.lua` sends `yaml.format.enable`.
 
 ### Language servers
 
@@ -145,24 +152,28 @@ All LSP servers are installed **explicitly** — Neovim does not download or man
 | Language       | Server                         | Install                                    |
 |--------------- |------------------------------- |--------------------------------------------|
 | Go             | gopls                          | `brew install gopls`                       |
-| Rust           | rust-analyzer                  | `brew install rust-analyzer`               |
+| Rust           | rust-analyzer                  | `brew install rust-analyzer` (checks run `cargo clippy`: `rustup component add clippy`) |
 | TypeScript/JS  | typescript-language-server     | `npm i -g typescript typescript-language-server` |
 | Angular        | @angular/language-server       | `npm i -g @angular/language-server`        |
 | Bash/Zsh       | bash-language-server           | `npm i -g bash-language-server`            |
-| JSON           | vscode-json-language-server    | `npm i -g vscode-langservers-extracted`    |
+| JSON/HTML/CSS  | vscode-{json,html,css}-language-server | `npm i -g vscode-langservers-extracted` (JSON schemas come from SchemaStore.nvim) |
 | YAML           | yaml-language-server           | `brew install yaml-language-server`        |
-| TOML           | taplo                          | `brew install taplo`                       |
+| TOML           | tombi                          | `brew install tombi`                       |
 | Lua            | lua-language-server            | `brew install lua-language-server`         |
 | Erlang         | elp (+ eqwalizer)              | `brew install erlang-language-platform`, then `elp-eqwalizer-sync` after every upgrade (see `.zshrc`) |
 | C#             | Roslyn (via roslyn.nvim)       | Requires .NET SDK (see below)              |
 
-Each server is one file under `lua/lsp/<name>.lua`. The active list is enabled in `init.lua` via `vim.lsp.enable`; Neovim skips a server whose binary isn't executable when it would start (logged in `:LspLog`). Add a server by dropping a file in `lua/lsp/` and adding its name to that list.
+Each server is one file under `nvim/lsp/<name>.lua`. The active list is enabled in `init.lua` via `vim.lsp.enable`; Neovim skips a server whose binary isn't executable when it would start (logged in `:LspLog`). Add a server by dropping a file in `nvim/lsp/` and adding its name to that list.
 
 ### C# (Roslyn)
 
-C# uses **Roslyn** via `seblyng/roslyn.nvim`. Requires the .NET SDK (`dotnet --info`). The Roslyn server payload is expected at `~/.local/share/lsp/roslyn/content/LanguageServer/osx-arm64/`.
+C# uses **Roslyn** via `seblyng/roslyn.nvim`. Requires the .NET SDK (`dotnet --info`) and the server as a global dotnet tool on PATH (`~/.dotnet/tools`):
 
-`lua/plugins/roslyn.lua` sets the `dotnet <dll>` cmd with `vim.lsp.config` *before* roslyn.nvim's `plugin/` file runs (`vim.pack.add(..., { load = false })`, then `packadd`). That file calls `vim.lsp.enable("roslyn")`, which starts the client immediately; if the override came later, the plugin's default cmd (`roslyn-language-server --daemon-mode ...`, found in `~/.dotnet/tools`) would start instead and exit with `Unrecognized command or argument '--daemon-mode'`.
+```sh
+dotnet tool install -g roslyn-language-server --prerelease   # update: dotnet tool update -g ...
+```
+
+`lua/plugins/roslyn.lua` sets its own `roslyn-language-server --stdio ...` cmd with `vim.lsp.config` *before* roslyn.nvim's `plugin/` file runs (`vim.pack.add(..., { load = false })`, then `packadd`). That file calls `vim.lsp.enable("roslyn")`, which starts the client immediately; if the override came later, the plugin's default cmd (`roslyn-language-server --daemon-mode ...`) would start instead. roslyn.nvim's README requires server 5.12.0 or newer for `--daemon-mode`; older servers exit with `Unrecognized command or argument '--daemon-mode'`.
 
 ### Debuggers (DAP)
 

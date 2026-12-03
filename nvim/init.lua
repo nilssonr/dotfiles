@@ -20,7 +20,7 @@ require("core.pack")
 -- vim.lsp.config("*"). vim.lsp.enable() skips any server whose cmd binary
 -- isn't executable when it would start (logged to :LspLog), so no PATH
 -- check is needed here.
-vim.lsp.enable({ "gopls", "rust_analyzer", "ts_ls", "angularls", "yamlls", "taplo", "jsonls", "bashls", "lua_ls", "elp" })
+vim.lsp.enable({ "gopls", "rust_analyzer", "ts_ls", "angularls", "yamlls", "tombi", "jsonls", "html", "cssls", "bashls", "lua_ls", "elp" })
 
 -- Startup screen
 vim.api.nvim_create_autocmd("VimEnter", {
