@@ -1,7 +1,7 @@
 -- ===============================================================
 -- Roslyn — C#/Razor language server via roslyn.nvim
 -- ===============================================================
--- Loaded on FileType cs,razor. Configures the Roslyn DLL path,
+-- Loaded on FileType cs,razor. Configures the Roslyn server cmd,
 -- capabilities (no snippets), and diagnostic cleanup on detach.
 -- roslyn.nvim refreshes diagnostics itself once the project has loaded
 -- (workspace/projectInitializationComplete), so no re-analysis poke is needed.

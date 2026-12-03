@@ -20,7 +20,7 @@ require("conform").setup({
         typescriptreact = prettier,
         json = prettier,
         jsonc = prettier,
-        yaml = { "yamlfmt" },
+        yaml = prettier,
         sh = { "shfmt" },
         bash = { "shfmt" },
         rust = { "rustfmt" },

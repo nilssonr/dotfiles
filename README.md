@@ -138,8 +138,7 @@ Formatter binaries (optional — conform falls back to LSP if absent):
 | Go | goimports (+ gofmt) | `go install golang.org/x/tools/cmd/goimports@latest` |
 | Rust | rustfmt | `rustup component add rustfmt` |
 | Shell | shfmt | `brew install shfmt` |
-| YAML | yamlfmt (fallback: yamlls) | `brew install yamlfmt` |
-| JS/TS/JSON/HTML/CSS/Markdown | prettierd / prettier | `brew install prettierd prettier` |
+| JS/TS/JSON/YAML/HTML/CSS/Markdown | prettierd / prettier (YAML fallback: yamlls) | `brew install prettierd prettier` |
 | TOML | tombi (LSP) | installed with the language server |
 
 bash-language-server only formats with `shfmt` and only lints with `shellcheck`
@@ -153,7 +152,7 @@ All LSP servers are installed **explicitly** — Neovim does not download or man
 | Language       | Server                         | Install                                    |
 |--------------- |------------------------------- |--------------------------------------------|
 | Go             | gopls                          | `brew install gopls`                       |
-| Rust           | rust-analyzer                  | `brew install rust-analyzer`               |
+| Rust           | rust-analyzer                  | `brew install rust-analyzer` (checks run `cargo clippy`: `rustup component add clippy`) |
 | TypeScript/JS  | typescript-language-server     | `npm i -g typescript typescript-language-server` |
 | Angular        | @angular/language-server       | `npm i -g @angular/language-server`        |
 | Bash/Zsh       | bash-language-server           | `npm i -g bash-language-server`            |

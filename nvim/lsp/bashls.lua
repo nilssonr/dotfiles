@@ -10,9 +10,10 @@ return {
     root_markers = { ".git" },
     settings = {
         bashIde = {
-            -- Non-recursive (default is **/*): opening a script directly in
-            -- $HOME would otherwise index the whole home directory.
-            globPattern = "*@(.sh|.inc|.bash|.command)",
+            -- Bounded to three levels (default is **/*) so a root high in
+            -- the tree isn't indexed exhaustively, while bin/ and lib/
+            -- scripts in a repo are still analyzed.
+            globPattern = "{*,*/*,*/*/*}@(.sh|.inc|.bash|.command)",
         },
     },
 }
