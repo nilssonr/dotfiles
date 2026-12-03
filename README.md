@@ -152,7 +152,7 @@ All LSP servers are installed **explicitly** — Neovim does not download or man
 | Language       | Server                         | Install                                    |
 |--------------- |------------------------------- |--------------------------------------------|
 | Go             | gopls                          | `brew install gopls`                       |
-| Rust           | rust-analyzer                  | `brew install rust-analyzer` (checks run `cargo clippy`: `rustup component add clippy`) |
+| Rust           | rust-analyzer                  | `rustup component add rust-analyzer clippy` (checks run `cargo clippy`) |
 | TypeScript/JS  | typescript-language-server     | `npm i -g typescript typescript-language-server` |
 | Angular        | @angular/language-server       | `npm i -g @angular/language-server`        |
 | Bash/Zsh       | bash-language-server           | `npm i -g bash-language-server`            |
