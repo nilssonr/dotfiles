@@ -1,0 +1,26 @@
+theme = github-dark-dimmed
+
+command = /opt/homebrew/bin/zsh -l
+
+# Install Ghostty's terminfo on SSH hosts; fall back to xterm-256color if that fails.
+shell-integration-features = ssh-env,ssh-terminfo
+
+font-family = JetBrainsMono Nerd Font
+font-size = 13
+font-style = Regular
+# Heavier strokes, closer to Alacritty's rendering on macOS
+font-thicken = true
+# Ghostty rounds JetBrains Mono's 15.6px advance up to 16px, Alacritty down to 15px
+adjust-cell-width = -1
+
+macos-titlebar-style = hidden
+window-padding-x = 4
+window-padding-y = 0
+background-opacity = 1
+background-blur = true
+
+scrollback-limit-lines = 100000
+
+# Alacritty's ToggleSimpleFullscreen
+macos-non-native-fullscreen = true
+keybind = super+shift+f=toggle_fullscreen
