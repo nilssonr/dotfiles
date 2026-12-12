@@ -1,5 +1,5 @@
 # Launch
-cmd + alt - 0x24 : alacritty
+cmd + alt - 0x24 : open -na Ghostty.app
 
 # Focus
 alt - h : yabai -m window --focus west

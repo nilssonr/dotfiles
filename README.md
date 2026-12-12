@@ -4,7 +4,7 @@ Terminal-first, explicit, reproducible development environment for macOS (Apple 
 
 ## Principles
 
-- **Terminal-first**: Alacritty + tmux + Neovim — no Electron IDE
+- **Terminal-first**: Ghostty + tmux + Neovim — no Electron IDE
 - **Explicit tooling**: language servers, debuggers, and formatters are installed manually (no Mason, no silent binary downloads)
 - **Reproducible**: configuration is versioned; Neovim plugins are pinned via `nvim-pack-lock.json`
 - **Consistent theme**: GitHub Dark Dimmed across terminal, editor, and tmux
@@ -25,7 +25,8 @@ Each directory maps directly to `~/.config/<name>`:
 
 | Directory    | Purpose                                |
 |------------- |----------------------------------------|
-| `alacritty/` | Terminal emulator config + color theme |
+| `ghostty/`   | Terminal emulator config + color theme |
+| `alacritty/` | Previous terminal config (fallback)    |
 | `tmux/`      | tmux config, scripts, TPM plugins      |
 | `nvim/`      | Neovim (Lua, native `vim.pack`)        |
 | `zsh/`       | Shell config (requires `ZDOTDIR`)      |
@@ -47,7 +48,7 @@ git clone https://github.com/nilssonr/dotfiles.git ~/Code/dotfiles
 # 3. Symlink config directories into ~/.config
 DOTFILES="$HOME/Code/dotfiles"
 mkdir -p "$HOME/.config"
-for d in alacritty tmux nvim zsh yabai skhd; do
+for d in ghostty tmux nvim zsh yabai skhd; do
   ln -snf "$DOTFILES/$d" "$HOME/.config/$d"
 done
 
@@ -56,9 +57,9 @@ echo 'export ZDOTDIR="$HOME/.config/zsh"' > ~/.zshenv
 
 # 5. Homebrew packages
 brew install zsh tmux neovim fzf fnm ripgrep fd git tree-sitter llvm make lazygit gh stylua
-brew install --cask alacritty font-jetbrains-mono-nerd-font
+brew install --cask ghostty font-jetbrains-mono-nerd-font
 
-# 5b. Login shell: Homebrew zsh (tmux.conf and alacritty.toml point at it)
+# 5b. Login shell: Homebrew zsh (tmux.conf and ghostty/config.ghostty point at it)
 echo /opt/homebrew/bin/zsh | sudo tee -a /etc/shells
 chsh -s /opt/homebrew/bin/zsh
 
