@@ -26,7 +26,6 @@ Each directory maps directly to `~/.config/<name>`:
 | Directory    | Purpose                                |
 |------------- |----------------------------------------|
 | `ghostty/`   | Terminal emulator config + color theme |
-| `alacritty/` | Previous terminal config (fallback)    |
 | `tmux/`      | tmux config, scripts, TPM plugins      |
 | `nvim/`      | Neovim (Lua, native `vim.pack`)        |
 | `zsh/`       | Shell config (requires `ZDOTDIR`)      |
