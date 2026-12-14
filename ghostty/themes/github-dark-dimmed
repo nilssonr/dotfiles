@@ -1,4 +1,4 @@
-# GitHub Dark Dimmed — same values as alacritty/github-dark-dimmed.toml
+# GitHub Dark Dimmed — same palette as tmux/tmux.conf and the Neovim colorscheme
 background = #22272e
 foreground = #adbac7
 cursor-color = #adbac7
