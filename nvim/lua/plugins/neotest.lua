@@ -26,11 +26,26 @@ end
 -- node:test files are told apart by their import: the adapter's own check
 -- would also claim Jest files, which use globals and import nothing.
 local function is_node_test_file(path)
-    if not path or not path:match("%.[cm]?[jt]sx?$") or not path:match("[._]test%.") and not path:match("%.spec%.") then
+    if not path or not path:match("%.[cm]?[jt]sx?$") then
+        return false
+    end
+    -- The names node --test looks for, plus *.spec.*
+    local name = vim.fs.basename(path)
+    if not (name:match("[._-]test%.") or name:match("^test[.-]") or name:match("%.spec%.") or path:match("/test/")) then
         return false
     end
     local ok, content = pcall(require("neotest.lib").files.read, path)
     return ok and content:match("[\"']node:test[\"']") ~= nil
+end
+
+-- Jest and Vitest claim every test file of a package that depends on them, so
+-- leave the node:test files to their own adapter.
+local function without_node_tests(adapter)
+    local is_test_file = adapter.is_test_file
+    adapter.is_test_file = function(path)
+        return is_test_file(path) and not is_node_test_file(path)
+    end
+    return adapter
 end
 
 -- Loader flags (--import, --require, ...) from the package's own test script,
@@ -42,7 +57,9 @@ local node_loader_flags = { ["--import"] = true, ["--require"] = true, ["-r"] = 
 ---@return string[]
 local function node_flags(script)
     local flags = {}
-    local words = vim.split(script or "", "%s+", { trimempty = true })
+    -- The command runs without a shell, so drop the quotes a shell would remove
+    local unquoted = (script or ""):gsub("[\"']", "")
+    local words = vim.split(unquoted, "%s+", { trimempty = true })
     if words[1] ~= "node" then
         return flags
     end
@@ -78,14 +95,20 @@ local function package_root(path)
     return vim.uv.cwd(), {}
 end
 
--- Replaces neotest-jest's own lookup, which calls vim.fn.glob. "" means none
--- found: Jest then reads its config from package.json.
+-- Replaces neotest-jest's own lookup, which calls vim.fn.glob. "" means that
+-- Jest finds its config itself, as it must when package.json has a "jest" key:
+-- a config file further up belongs to another package.
 local function jest_config(path)
     local names = {}
     for _, ext in ipairs({ "ts", "js", "mjs", "cjs", "json" }) do
         table.insert(names, "jest.config." .. ext)
     end
-    return vim.fs.find(names, { upward = true, path = path })[1] or ""
+    local config = vim.fs.find(names, { upward = true, path = path })[1] or ""
+    local root, package = package_root(path)
+    if package.jest and not vim.startswith(config, root .. "/") then
+        return ""
+    end
+    return config
 end
 
 local function node_command(path)
@@ -118,18 +141,26 @@ end
 
 -- Finds tests through rust-analyzer, which lists none while it is still loading
 -- the project. Neotest would keep that empty answer, so wait for the real one.
--- The server itself gets 10 seconds to start, counted once for all files.
+-- The server starts when a Rust file is opened and gets 10 seconds for that,
+-- counted once for all files.
 local function rust_adapter()
     local nio = require("nio")
     local adapter = require("rustaceanvim.neotest")
     local discover_positions = adapter.discover_positions
     local start_deadline
+    local function rust_file_open()
+        return vim.iter(vim.api.nvim_list_bufs()):any(function(buf)
+            return vim.endswith(vim.api.nvim_buf_get_name(buf), ".rs")
+        end)
+    end
     adapter.discover_positions = function(path)
         local function client()
             return require("rustaceanvim.rust_analyzer").get_client_for_file(path, "experimental/runnables")
         end
-        start_deadline = start_deadline or vim.uv.now() + 10000
-        while not client() and vim.uv.now() < start_deadline do
+        nio.scheduler()
+        start_deadline = rust_file_open() and (start_deadline or vim.uv.now() + 10000) or nil
+        local deadline = start_deadline or 0
+        while not client() and vim.uv.now() < deadline do
             nio.sleep(100)
         end
         while client() and not client().project_loaded do
@@ -141,16 +172,22 @@ local function rust_adapter()
 end
 
 -- The folders to start a JS runner in: each package that has tests, because a
--- monorepo's root often has neither the runner nor its config.
+-- monorepo's root often has neither the runner nor its config. Outer packages
+-- come first: their run includes nested packages, whose own run must win.
 local function package_dirs(tree)
     local dirs, seen = {}, {}
+    local top = tree:data().path
     for _, pos in tree:iter() do
         local dir = pos.type == "file" and package_root(pos.path)
+        if dir and dir ~= top and not vim.startswith(dir, top .. "/") then
+            dir = top -- the package starts above the folder being run
+        end
         if dir and not seen[dir] then
             seen[dir] = true
             table.insert(dirs, dir)
         end
     end
+    table.sort(dirs, function(a, b) return #a < #b end)
     return dirs
 end
 
@@ -159,7 +196,7 @@ end
 -- adapter that found tests. This is a consumer because only those get the client.
 local function run_all_consumer(client)
     local nio = require("nio")
-    return {
+    local consumer = {
         run = nio.create(function(folder)
             local found = false
             for _, id in ipairs(client:get_adapters()) do
@@ -173,7 +210,7 @@ local function run_all_consumer(client)
                     found = true
                     local js = id:match("^neotest%-jest:") or id:match("^neotest%-vitest:") or id:match("^neotest%-nodejs:")
                     for _, dir in ipairs(js and package_dirs(tree) or { tree:data().id }) do
-                        require("neotest").run.run({ dir, adapter = id })
+                        require("neotest").run.run({ dir, adapter = id, run_all_folder = folder })
                     end
                 end
             end
@@ -182,6 +219,18 @@ local function run_all_consumer(client)
             end
         end, 1),
     }
+    -- neotest only remembers the final run of the several above, and with it the
+    -- folder they were started for
+    function consumer.run_last()
+        local run = require("neotest").run
+        local _, args = run.get_last_run()
+        if args and args.run_all_folder then
+            consumer.run(args.run_all_folder)
+        else
+            run.run_last()
+        end
+    end
+    return consumer
 end
 
 local M = {}
@@ -206,8 +255,8 @@ function M.ensure()
         adapters = {
             require("neotest-go"),
             require("neotest-dotnet"),
-            require("neotest-jest")({ cwd = package_root, jestConfigFile = jest_config }),
-            require("neotest-vitest"),
+            without_node_tests(require("neotest-jest")({ cwd = package_root, jestConfigFile = jest_config })),
+            without_node_tests(require("neotest-vitest")),
             node_adapter(),
             rust_adapter(),
         },
@@ -225,6 +274,6 @@ vim.keymap.set("n", "<leader>tf", function() neotest().run.run(vim.fn.expand("%"
 vim.keymap.set("n", "<leader>ta", function() neotest().run_all.run(suite_root()) end, { desc = "Run all tests" })
 vim.keymap.set("n", "<leader>to", function() neotest().output.open({ enter = true }) end, { desc = "Show test output" })
 vim.keymap.set("n", "<leader>ts", function() neotest().summary.toggle() end, { desc = "Test summary" })
-vim.keymap.set("n", "<leader>tr", function() neotest().run.run_last() end, { desc = "Run last test again" })
+vim.keymap.set("n", "<leader>tr", function() neotest().run_all.run_last() end, { desc = "Run last test again" })
 
 return M

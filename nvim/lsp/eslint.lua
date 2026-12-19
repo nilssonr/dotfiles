@@ -12,6 +12,22 @@ local legacy_configs = {
     ".eslintrc", ".eslintrc.js", ".eslintrc.cjs", ".eslintrc.json", ".eslintrc.yaml", ".eslintrc.yml",
 }
 
+-- ESLint 8.57 and newer pick the config format themselves. Older versions need
+-- the experimental flag for a flat config, and ESLint 10 breaks if it is set.
+local function needs_flat_config_flag(root)
+    local has_flat_config = vim.iter(flat_configs):any(function(name)
+        return vim.uv.fs_stat(vim.fs.joinpath(root, name)) ~= nil
+    end)
+    if not has_flat_config then
+        return false
+    end
+    local manifest = vim.fs.find("node_modules/eslint/package.json", { upward = true, path = root })[1]
+    local ok, package = pcall(function()
+        return vim.json.decode(table.concat(vim.fn.readfile(manifest), "\n"))
+    end)
+    return ok and vim.version.lt(package.version, "8.57.0")
+end
+
 return {
     cmd = { "vscode-eslint-language-server", "--stdio" },
     filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
@@ -38,9 +54,7 @@ return {
         local root = config.root_dir
         config.settings.workspaceFolder = { uri = vim.uri_from_fname(root), name = vim.fs.basename(root) }
         config.settings.experimental = {
-            useFlatConfig = vim.iter(flat_configs):any(function(name)
-                return vim.uv.fs_stat(vim.fs.joinpath(root, name)) ~= nil
-            end),
+            useFlatConfig = needs_flat_config_flag(root),
         }
     end,
     handlers = {
