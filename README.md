@@ -233,17 +233,16 @@ No output means every test passed; a failing test prints its assertion and exits
 | Key                        | Action                    |
 |--------------------------- |---------------------------|
 | `Ctrl+Space`               | Prefix                    |
-| `Alt+h/j/k/l`             | Focus pane                |
-| `Alt+Shift+H/J/K/L`       | Resize pane               |
+| `Ctrl+h/j/k/l`             | Focus pane (or Neovim split) |
+| `prefix+H/J/K/L`           | Resize pane; repeat the letter without the prefix |
 | `prefix+v`                 | Split horizontal          |
 | `prefix+h`                 | Split vertical            |
-| `prefix+f`                 | Session picker (fzf popup); a name that matches nothing creates that session |
+| `prefix+f`                 | Session picker (fzf popup); a name that matches nothing creates that session, `Alt+Enter` creates it even if others match |
 | `prefix+c`                 | New window in `$HOME`     |
 | `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous session; hold `Ctrl` for a popup, release to switch, `Esc` to cancel (macOS; elsewhere it switches at once) |
-| `prefix+C`                 | New session (prompt)      |
 | `prefix+R`                 | Rename session            |
 
-New panes/windows intentionally start in `$HOME`.
+New windows start in `$HOME`; splits open in the current directory.
 
 ### Neovim
 
@@ -281,6 +280,8 @@ Leader is `Space`.
 | `<leader>xx` / `<leader>xX` | Trouble: workspace / buffer diagnostics |
 | `<leader>xr` / `<leader>xs` | Trouble: LSP references / document symbols |
 | `<leader>xq` / `<leader>xl` | Trouble: quickfix / location list |
+| `<leader>tn` / `<leader>tf` / `<leader>ts` / `<leader>tr` | Run nearest test / file / suite / last (neotest) |
+| `<leader>to` / `<leader>tS` | Test output / summary   |
 | `<F5>`           | DAP continue                    |
 | `<F10>/<F11>/<F12>` | DAP step over/into/out       |
 | `<leader>db` / `<leader>dB` | Toggle / conditional breakpoint |
