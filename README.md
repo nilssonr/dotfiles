@@ -235,6 +235,7 @@ No output means every test passed; a failing test prints its assertion and exits
 | `Ctrl+Space`               | Prefix                    |
 | `Ctrl+h/j/k/l`             | Focus pane (or Neovim split) |
 | `prefix+H/J/K/L`           | Resize pane; repeat the letter without the prefix |
+| `prefix+E`                 | Even out all panes without moving them |
 | `prefix+v`                 | Split horizontal          |
 | `prefix+h`                 | Split vertical            |
 | `prefix+f`                 | Session picker (fzf popup); a name that matches nothing creates that session |
