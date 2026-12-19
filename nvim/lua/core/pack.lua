@@ -39,9 +39,6 @@ vim.pack.add({
     -- JSON schemas for jsonls (lsp/jsonls.lua); must be on the rtp before
     -- vim.lsp.enable in init.lua. Data only, nothing to set up.
     "https://github.com/b0o/SchemaStore.nvim",
-    -- Starts rust-analyzer itself from its ftplugin, configured by
-    -- lsp/rust-analyzer.lua; neotest uses it to find and run Rust tests.
-    "https://github.com/mrcjkb/rustaceanvim",
 })
 
 require("plugins.theme")
@@ -89,15 +86,5 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
--- Neotest: load on the filetypes it has adapters for
-vim.api.nvim_create_autocmd("FileType", {
-    pattern = { "go", "cs", "rust", "javascript", "javascriptreact", "typescript", "typescriptreact" },
-    once = true,
-    callback = function()
-        require("plugins.neotest").ensure()
-    end,
-})
-
 -- Eager keymap registration (keymaps always available, heavy config deferred)
 require("plugins.dap")
-require("plugins.neotest")
