@@ -29,30 +29,6 @@
       "rev": "17929b7b0b9c05fe3dfc788fbba9881eb9c1cbec",
       "src": "https://github.com/NeogitOrg/neogit"
     },
-    "neotest": {
-      "rev": "27bf921498043f7ecd821d6db68d05de244bbd02",
-      "src": "https://github.com/nvim-neotest/neotest"
-    },
-    "neotest-dotnet": {
-      "rev": "16e90478a11089d62171b5384f1ecd07416ce2cc",
-      "src": "https://github.com/Issafalcon/neotest-dotnet"
-    },
-    "neotest-go": {
-      "rev": "59b50505053f9c45a9febb79e11a56206c3e3901",
-      "src": "https://github.com/nvim-neotest/neotest-go"
-    },
-    "neotest-jest": {
-      "rev": "0e7979d51301dfae5ef839d771bd28cf593fde3f",
-      "src": "https://github.com/nvim-neotest/neotest-jest"
-    },
-    "neotest-nodejs": {
-      "rev": "33b0ef3816be40d8df7b4cd1028b43f50ca9a134",
-      "src": "https://github.com/AkisArou/neotest-nodejs"
-    },
-    "neotest-vitest": {
-      "rev": "b0c265743c877058068dbc40d104ea5d40e6b257",
-      "src": "https://github.com/marilari88/neotest-vitest"
-    },
     "nvim-autopairs": {
       "rev": "3172f40c16563db871a58f20d205c710ad782311",
       "src": "https://github.com/windwp/nvim-autopairs"
@@ -98,10 +74,6 @@
     "roslyn.nvim": {
       "rev": "13103877cd3adcc395e80740fa5de104457eb22b",
       "src": "https://github.com/seblyng/roslyn.nvim"
-    },
-    "rustaceanvim": {
-      "rev": "ddc8048a1384e6d24095f70a6045fd0657772c2a",
-      "src": "https://github.com/mrcjkb/rustaceanvim"
     },
     "telescope-fzf-native.nvim": {
       "rev": "b25b749b9db64d375d782094e2b9dce53ad53a40",

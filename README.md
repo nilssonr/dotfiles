@@ -126,10 +126,6 @@ The leader is `Space`. Press it and wait to see what can follow.
 | `Space gl` / `Space gf` | History of the repo / file |
 | `Space gb` | Branches |
 | `]h` / `[h` | Next / previous change |
-| **Test** | |
-| `Space tn` / `Space tf` / `Space ta` | Run the nearest test / the file / all |
-| `Space tr` | Run the last test again |
-| `Space to` / `Space ts` | Output / summary |
 | **Debug** | |
 | `F5` | Start or continue |
 | `F10` / `F11` / `F12` | Step over / into / out |
@@ -174,18 +170,6 @@ brew install erlang-language-platform && elp-eqwalizer-sync
 
 **LESS** has completion, errors and formatting like CSS and SCSS, but is highlighted by Vim's older syntax rules: nvim-treesitter has no LESS parser.
 
-### Tests
-
-| Language | Runner | Used when |
-|---|---|---|
-| JS/TS | Jest, Vitest | `package.json` depends on it |
-| JS/TS | `node --test` | The test file imports `node:test` |
-| Rust | `cargo test` | Always. The first run waits until rust-analyzer has loaded the project. |
-| Go | `go test` | |
-| C# | `dotnet test` | |
-
-For `node --test`, `--import` and `--require` flags are copied from the `test` script in `package.json`, so path aliases work as they do in `npm test`.
-
 ### Debuggers
 
 Go works once `delve` is installed. The other two are manual.
@@ -214,7 +198,7 @@ ln -sf ~/.local/netcoredbg/netcoredbg ~/.local/bin/netcoredbg
 
 - **Add a plugin:** add it to `vim.pack.add` in `nvim/lua/core/pack.lua` and its setup to `nvim/lua/plugins/`.
 - **Update plugins:** run `:lua vim.pack.update()` and commit `nvim/nvim-pack-lock.json`.
-- **Add a language server:** add `nvim/lsp/<name>.lua` and its name to the list in `nvim/init.lua`. Rust and C# are not in the list because rustaceanvim and roslyn.nvim start their own servers.
+- **Add a language server:** add `nvim/lsp/<name>.lua` and its name to the list in `nvim/init.lua`. C# is not in the list because roslyn.nvim starts its own server.
 - **Change a formatter:** edit `nvim/lua/plugins/conform.lua`.
 - **Run the config's own tests**, which print nothing when they pass:
 
