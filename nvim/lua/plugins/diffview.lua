@@ -2,16 +2,8 @@
 -- Diffview — Side-by-side git diff viewer
 -- ===============================================================
 
--- q closes the whole view; outside Diffview it still records macros
-local close = { "n", "q", "<cmd>DiffviewClose<cr>", { desc = "Close Diffview" } }
-
 require("diffview").setup({
     use_icons = false,
-    keymaps = {
-        view = { close },
-        file_panel = { close },
-        file_history_panel = { close },
-    },
 })
 
 local function toggle()

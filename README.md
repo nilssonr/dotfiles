@@ -269,7 +269,7 @@ Leader is `Space`.
 | `]h` / `[h`      | Next/prev git hunk (gitsigns)   |
 | `]t` / `[t`      | Next/prev TODO comment          |
 | `<leader>gg`     | Git status (Neogit)             |
-| `<leader>gd`     | Diff uncommitted changes (Diffview); `q` closes any Diffview |
+| `<leader>gd`     | Diff uncommitted changes, or close any open Diffview |
 | `<leader>gD`     | Pick a branch to compare with, or type a commit or range (Diffview) |
 | `<leader>gl` / `<leader>gf` | Repo history (Telescope) / file history (Diffview) |
 | `<leader>gb`     | Branches (Telescope)            |
