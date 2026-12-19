@@ -29,3 +29,6 @@ keybind = super+shift+f=toggle_fullscreen
 # Ghostty tabs; Cmd+Shift+[ and ] still do that.
 keybind = ctrl+tab=csi:27;5;9~
 keybind = ctrl+shift+tab=csi:27;6;9~
+# Plain Esc with Ctrl held, so it cancels the tmux session popup while cycling
+keybind = ctrl+escape=text:\x1b
+keybind = ctrl+shift+escape=text:\x1b
