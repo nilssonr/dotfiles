@@ -48,11 +48,11 @@ local function neotest()
 end
 
 -- Eager keymaps
-vim.keymap.set("n", "<leader>tn", function() neotest().run.run() end, { desc = "Test nearest" })
-vim.keymap.set("n", "<leader>tf", function() neotest().run.run(vim.fn.expand("%")) end, { desc = "Test file" })
-vim.keymap.set("n", "<leader>ts", function() neotest().run.run(suite_root()) end, { desc = "Test suite" })
-vim.keymap.set("n", "<leader>to", function() neotest().output.open({ enter = true }) end, { desc = "Test output" })
-vim.keymap.set("n", "<leader>tS", function() neotest().summary.toggle() end, { desc = "Test summary" })
-vim.keymap.set("n", "<leader>tr", function() neotest().run.run_last() end, { desc = "Test last" })
+vim.keymap.set("n", "<leader>tn", function() neotest().run.run() end, { desc = "Run nearest test" })
+vim.keymap.set("n", "<leader>tf", function() neotest().run.run(vim.fn.expand("%")) end, { desc = "Run tests in file" })
+vim.keymap.set("n", "<leader>ta", function() neotest().run.run(suite_root()) end, { desc = "Run all tests" })
+vim.keymap.set("n", "<leader>to", function() neotest().output.open({ enter = true }) end, { desc = "Show test output" })
+vim.keymap.set("n", "<leader>ts", function() neotest().summary.toggle() end, { desc = "Test summary" })
+vim.keymap.set("n", "<leader>tr", function() neotest().run.run_last() end, { desc = "Run last test again" })
 
 return M

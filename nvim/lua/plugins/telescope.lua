@@ -16,6 +16,7 @@ telescope.setup({
             horizontal = {
                 prompt_position = "bottom",
                 preview_width = 0.55,
+                preview_cutoff = 80, -- default 120 hides it in a half-width pane
             },
             width = 0.85,
             height = 0.80,
@@ -27,13 +28,13 @@ telescope.setup({
 pcall(telescope.load_extension, "fzf")
 
 local builtin = require("telescope.builtin")
-vim.keymap.set("n", "<leader>ff", builtin.find_files, { desc = "Find files" })
-vim.keymap.set("n", "<leader>fg", builtin.live_grep, { desc = "Live grep" })
-vim.keymap.set("n", "<leader><leader>", builtin.buffers, { desc = "Buffers" })
-vim.keymap.set("n", "<leader>fh", builtin.help_tags, { desc = "Help" })
+vim.keymap.set("n", "<leader>ff", builtin.find_files, { desc = "Find file" })
+vim.keymap.set("n", "<leader>fg", builtin.live_grep, { desc = "Find text in project" })
+vim.keymap.set("n", "<leader><leader>", builtin.buffers, { desc = "Open buffers" })
+vim.keymap.set("n", "<leader>fh", builtin.help_tags, { desc = "Find help" })
 
 -- Git pickers (each previews a diff; select a commit/branch to feed diffview)
-vim.keymap.set("n", "<leader>gb", builtin.git_branches, { desc = "Git branches" })
+vim.keymap.set("n", "<leader>gb", builtin.git_branches, { desc = "Branches" })
 
 -- Commit-log entry maker that surfaces date + author next to the sha/subject.
 -- Fields come tab-delimited from a custom --pretty format; value stays the sha
@@ -41,8 +42,7 @@ vim.keymap.set("n", "<leader>gb", builtin.git_branches, { desc = "Git branches" 
 local make_entry = require("telescope.make_entry")
 local entry_display = require("telescope.pickers.entry_display")
 
-local function commits_entry_maker(opts)
-    opts = opts or {}
+local function commits_entry_maker()
     local displayer = entry_display.create({
         separator = "  ",
         items = {
@@ -75,8 +75,7 @@ local function commits_entry_maker(opts)
             date = date,
             author = author,
             display = make_display,
-            current_file = opts.current_file,
-        }, opts)
+        }, {})
     end
 end
 
@@ -92,14 +91,4 @@ vim.keymap.set("n", "<leader>gl", function()
         git_command = { "git", "log", commits_format, "--date=short", "--abbrev-commit", "--", "." },
         entry_maker = commits_entry_maker(),
     })
-end, { desc = "Git commits (log)" })
-
--- Commits touching the current file
-vim.keymap.set("n", "<leader>gC", function()
-    local current_file = vim.api.nvim_buf_get_name(0)
-    builtin.git_bcommits({
-        current_file = current_file,
-        git_command = { "git", "log", commits_format, "--date=short", "--abbrev-commit", "--follow" },
-        entry_maker = commits_entry_maker({ current_file = current_file }),
-    })
-end, { desc = "Git commits (current file)" })
+end, { desc = "Repo history" })

@@ -1,5 +1,5 @@
 -- ===============================================================
--- Trouble — diagnostics / references / quickfix list UI
+-- Trouble — diagnostics / quickfix list UI
 -- ===============================================================
 -- ASCII glyphs only (no nerd-font), matching the rest of the UI.
 
@@ -28,9 +28,7 @@ require("trouble").setup({
 })
 
 local map = vim.keymap.set
-map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Workspace diagnostics" })
-map("n", "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<cr>", { desc = "Buffer diagnostics" })
-map("n", "<leader>xr", "<cmd>Trouble lsp_references toggle<cr>", { desc = "LSP references" })
-map("n", "<leader>xs", "<cmd>Trouble lsp_document_symbols toggle<cr>", { desc = "Document symbols" })
+map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Problems in project" })
+map("n", "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<cr>", { desc = "Problems in file" })
 map("n", "<leader>xq", "<cmd>Trouble qflist toggle<cr>", { desc = "Quickfix list" })
 map("n", "<leader>xl", "<cmd>Trouble loclist toggle<cr>", { desc = "Location list" })

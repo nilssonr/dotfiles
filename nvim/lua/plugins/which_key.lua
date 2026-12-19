@@ -20,5 +20,7 @@ wk.add({
     { "<leader>d", group = "debug" },
     { "<leader>b", group = "buffer" },
     { "<leader>t", group = "test" },
-    { "<leader>x", group = "trouble" },
+    { "<leader>x", group = "problems" },
+    { "<leader>m", group = "markdown" },
+    { "<leader>l", group = "language server" },
 })

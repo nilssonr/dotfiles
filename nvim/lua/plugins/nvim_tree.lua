@@ -52,6 +52,6 @@ require("nvim-tree").setup({
     },
 })
 
-vim.keymap.set("n", "<leader>fb", function()
+vim.keymap.set("n", "<leader>e", function()
     require("nvim-tree.api").tree.toggle()
-end, { desc = "File Browser" })
+end, { desc = "File tree" })

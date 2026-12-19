@@ -10,4 +10,4 @@ require("neogit").setup({
 
 vim.keymap.set("n", "<leader>gg", function()
     require("neogit").open()
-end, { desc = "Neogit" })
+end, { desc = "Git status" })
