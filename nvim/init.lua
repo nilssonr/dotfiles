@@ -19,9 +19,9 @@ require("core.pack")
 -- LSP: blink.cmp's plugin/blink-cmp.lua merges its capabilities into
 -- vim.lsp.config("*"). vim.lsp.enable() skips any server whose cmd binary
 -- isn't executable when it would start (logged to :LspLog), so no PATH
--- check is needed here. Rust and C# are missing on purpose: rustaceanvim and
--- roslyn.nvim start their own servers.
-vim.lsp.enable({ "gopls", "ts_ls", "eslint", "angularls", "yamlls", "tombi", "jsonls", "html", "cssls", "bashls", "lua_ls", "elp" })
+-- check is needed here. C# is missing on purpose: roslyn.nvim starts its own
+-- server.
+vim.lsp.enable({ "gopls", "rust_analyzer", "ts_ls", "eslint", "angularls", "yamlls", "tombi", "jsonls", "html", "cssls", "bashls", "lua_ls", "elp" })
 
 -- Startup screen
 vim.api.nvim_create_autocmd("VimEnter", {
