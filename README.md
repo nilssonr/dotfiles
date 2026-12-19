@@ -1,350 +1,223 @@
 # Dotfiles
 
-Terminal-first, explicit, reproducible development environment for macOS (Apple Silicon).
+Config for Ghostty, tmux, Neovim, zsh, yabai and skhd on an Apple Silicon Mac. Each folder is symlinked to `~/.config/<name>`, so an edit in this repo is an edit to the live config.
 
-## Principles
+## Set up a new Mac
 
-- **Terminal-first**: Ghostty + tmux + Neovim — no Electron IDE
-- **Explicit tooling**: language servers, debuggers, and formatters are installed manually (no Mason, no silent binary downloads)
-- **Reproducible**: configuration is versioned; Neovim plugins are pinned via `nvim-pack-lock.json`
-- **Consistent theme**: GitHub Dark Dimmed across terminal, editor, and tmux
-- **Minimal UI**: no icons, no italics, text-first affordances (ASCII glyphs everywhere)
-- **XDG layout**: everything lives under `~/.config`
-
-## Platform
-
-- Primary: **macOS (Apple Silicon)**
-- macOS-only: `yabai/`, `skhd/`
-- Cross-platform-ish: `tmux/` (battery script supports macOS via `pmset` and Linux via `upower`)
-
----
-
-## Repository layout
-
-Each directory maps directly to `~/.config/<name>`:
-
-| Directory    | Purpose                                |
-|------------- |----------------------------------------|
-| `ghostty/`   | Terminal emulator config + color theme |
-| `tmux/`      | tmux config, scripts, TPM plugins      |
-| `nvim/`      | Neovim (Lua, native `vim.pack`)        |
-| `zsh/`       | Shell config (requires `ZDOTDIR`)      |
-| `yabai/`     | Tiling window manager (macOS)          |
-| `skhd/`      | Hotkey daemon (macOS)                  |
-
----
-
-## Quickstart (new machine)
+Install the Xcode tools (`xcode-select --install`) and [Homebrew](https://brew.sh), then:
 
 ```sh
-# 1. Prerequisites
-xcode-select --install
-# Install Homebrew from https://brew.sh
-
-# 2. Clone
-git clone https://github.com/nilssonr/dotfiles.git ~/Code/dotfiles
-
-# 3. Symlink config directories into ~/.config
-DOTFILES="$HOME/Code/dotfiles"
-mkdir -p "$HOME/.config"
+git clone https://github.com/nilssonr/dotfiles.git ~/Code/nilssonr/dotfiles
+mkdir -p ~/.config
 for d in ghostty tmux nvim zsh yabai skhd; do
-  ln -snf "$DOTFILES/$d" "$HOME/.config/$d"
+  ln -snf ~/Code/nilssonr/dotfiles/$d ~/.config/$d
 done
-
-# 4. ZDOTDIR
 echo 'export ZDOTDIR="$HOME/.config/zsh"' > ~/.zshenv
 
-# 5. Homebrew packages
-brew install zsh tmux neovim fzf fnm ripgrep fd git tree-sitter llvm make lazygit gh stylua
+brew install zsh tmux neovim fzf fnm ripgrep fd git gh lazygit tree-sitter llvm make
+brew install asmvik/formulae/yabai asmvik/formulae/skhd
 brew install --cask ghostty font-jetbrains-mono-nerd-font
 
-# 5b. Login shell: Homebrew zsh (tmux.conf and ghostty/config.ghostty point at it)
-echo /opt/homebrew/bin/zsh | sudo tee -a /etc/shells
-chsh -s /opt/homebrew/bin/zsh
-
-# 6. Oh My Zsh + autosuggestions
 git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git ~/.config/zsh/oh-my-zsh
 git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions.git \
   ~/.config/zsh/oh-my-zsh/custom/plugins/zsh-autosuggestions
-
-# 7. TPM
-mkdir -p ~/.config/tmux/plugins
 git clone https://github.com/tmux-plugins/tpm ~/.config/tmux/plugins/tpm
+
+# tmux and Ghostty start Homebrew's zsh by its full path
+echo /opt/homebrew/bin/zsh | sudo tee -a /etc/shells
+chsh -s /opt/homebrew/bin/zsh
+
+yabai --start-service
+skhd --start-service
 ```
 
-After cloning, open tmux and press `prefix + I` to install tmux plugins, then open nvim — plugins install automatically on first launch via `vim.pack`. Run `:checkhealth` to confirm.
+Then:
 
-Language-specific tools (formatters, debuggers, extra servers) are installed on demand — see the Neovim sections below.
+1. Allow yabai and skhd under System Settings → Privacy & Security → Accessibility.
+2. Open tmux and press `Ctrl+Space`, then `I`, to install its plugins.
+3. Open `nvim` and confirm the plugin install. Versions come from `nvim/nvim-pack-lock.json`.
+4. Install the [language tools](#language-tools) you need. Neovim downloads none of them.
 
----
+## Apply a change
 
-## Neovim
+| Config | How |
+|---|---|
+| tmux | `tmux source-file ~/.config/tmux/tmux.conf`. Removing a `bind` line does not unbind the key in a running server. |
+| Neovim | Restart it |
+| Ghostty | `Cmd+Shift+,` |
+| zsh | `exec zsh` |
+| yabai | `yabai --restart-service` |
+| skhd | Reloads when the file is saved |
 
-### Architecture
+## Keys
 
-Targets **Neovim 0.12**. Uses native `vim.pack` for plugins, `vim.lsp.config`/`vim.lsp.enable` for language servers, and `blink.cmp` for completion. No profile system.
+### Windows (yabai and skhd)
 
+| Key | Action |
+|---|---|
+| `Alt+h/j/k/l` | Focus the window left, down, up, right |
+| `Shift+Alt+h/j/k/l` | Move the window |
+| `Ctrl+Alt+h/j/k/l` | Resize the window (left Ctrl) |
+| `Ctrl+Alt+e` | Give all windows equal space (left Ctrl) |
+| `Alt+f` | Fill the desktop with this window, and back |
+| `Shift+Alt+f` | macOS fullscreen |
+| `Shift+Alt+Space` | Float or tile the window |
+| `Shift+Alt+1` to `5` | Move the window to that desktop |
+| `Cmd+Alt+Enter` | Open Ghostty |
+
+A window can only be moved to a normal desktop. An app in macOS fullscreen has its own space, which takes a number but accepts no windows:
+
+```console
+$ yabai -m window --space 2
+can not move window to a macOS fullscreen space!
 ```
-nvim/
-  init.lua                  -- entry point: leader, core modules, LSP enable, startup screen
-  nvim-pack-lock.json       -- vim.pack lock file (commit after updates)
-  lua/
-    core/
-      options.lua           -- editor options
-      keymaps.lua           -- global keymaps + LspAttach buffer keymaps
-      autocmds.lua          -- autocommands (yank highlight, format-on-save, etc.)
-      diagnostics.lua       -- diagnostic UI config
-      format.lua            -- format entry point (conform→LSP) + xmllint helper for XML
-      pack.lua              -- vim.pack.add() calls + plugin loading (immediate/deferred/lazy)
-      util.lua              -- shared helpers
-    plugins/                -- one file per plugin (config + keymaps)
-      theme.lua  treesitter.lua  telescope.lua  gitsigns.lua  completion.lua (blink.cmp)
-      which_key.lua  autopairs.lua  diffview.lua (diffview-plus)  neogit.lua  nvim_tree.lua
-      render_markdown.lua  roslyn.lua  dap.lua  neotest.lua
-      conform.lua  textobjects.lua  surround.lua  todo_comments.lua  trouble.lua
-    lsp/                    -- one file per language server (see table below)
-    ui/
-      intent.lua            -- startup "What are you here to do?" screen
-  tests/                    -- focused Lua test scripts (see "Tests" below)
-```
 
-### Plugin management
+Add desktops in Mission Control with the `+` at the top right. System Integrity Protection can stay on; nothing in `yabairc` or `skhdrc` needs yabai's scripting addition.
 
-Uses native **`vim.pack`** (Neovim 0.12) — no `lazy.nvim`, no Mason; all external binaries are installed manually. All `vim.pack.add()` calls live in `lua/core/pack.lua`, split into immediate (first draw), deferred (`vim.schedule`), and filetype-lazy groups (roslyn on `cs`/`razor`; neotest on `go`/`cs` or its first keymap; DAP on `go`/`cs`/`ts`/`js` or its first keymap). Roslyn and neotest call `vim.pack.add` from their own `lua/plugins/*.lua`. Build steps (treesitter `TSUpdate`, `telescope-fzf-native` `make`) run via `PackChanged` autocmd hooks; blink.cmp fetches its own fuzzy binary. Plugins install on first launch; versions are pinned in `nvim-pack-lock.json`.
+### tmux
 
-### EditorConfig
+The prefix is `Ctrl+Space`.
 
-Neovim's built-in EditorConfig support is active. Global indentation in `options.lua` provides conservative defaults; per-project `.editorconfig` takes precedence.
+| Key | Action |
+|---|---|
+| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next or previous session. Keep holding `Ctrl` for a list, release to switch, `Esc` to cancel. |
+| `prefix f` | Pick a session. A name that matches nothing creates that session. |
+| `prefix R` | Rename the session |
+| `prefix c` | New window, in `$HOME` |
+| `prefix v` / `prefix h` | Split side by side or stacked, in the current folder |
+| `Ctrl+h/j/k/l` | Move between panes and Neovim splits |
+| `prefix H/J/K/L` | Resize the pane. Repeat the letter without the prefix. |
+| `prefix E` | Even out all panes without moving them |
 
-### Formatting
+### zsh
 
-Formatting runs **on save** for real file buffers. Manual trigger: `<leader>cf`.
+| Key | Action |
+|---|---|
+| `Ctrl+P`, or `p` and Enter | Jump to a project, meaning any folder two levels under `~/Code` |
+| `Ctrl+R` | Search history |
+| `Ctrl+T` | Insert a file path |
 
-Everything goes through [conform.nvim](https://github.com/stevearc/conform.nvim), which runs a
-configured formatter and falls back to LSP formatting when none is installed. Conform applies
-changes as a minimal diff, so marks and cursor position survive.
+### Neovim
 
-- XML: custom `xmllint_nodecl` formatter (`brew install libxml2`); does not add an
-  `<?xml ...?>` declaration when the file had none (`core.format.xmllint`)
-- Erlang: conform's built-in `erlfmt` (ELP doesn't format)
+The leader is `Space`. Press it and wait to see what can follow.
 
-The entry point is `lua/core/format.lua`; conform's formatter map is in `lua/plugins/conform.lua`.
+| Key | Action |
+|---|---|
+| **Find** | |
+| `Space ff` / `Space fg` | Files / text in files |
+| `Space Space` | Open buffers |
+| `Space fs` / `Space fS` | Symbols in the file / project |
+| `Space ft` / `Space fh` | TODO comments / help |
+| `Space e` | File tree |
+| **Code** | |
+| `gd` / `gr` / `gi` / `gy` | Definition / references / implementation / type |
+| `K` | Docs for the word under the cursor |
+| `Space ca` / `Space cr` | Code action / rename |
+| `Space cf` / `Space ch` | Format / toggle inlay hints |
+| `Space cd` / `Space cl` | Error on this line / run code lens |
+| `]d` / `[d` | Next / previous problem |
+| `Space xx` / `Space xX` | Problems in the workspace / file |
+| `Space xq` / `Space xl` | Quickfix list / location list |
+| `Space lR` | Restart the C# server |
+| **Git** | |
+| `Space gg` | Status, staging and commits |
+| `Space gd` | Diff uncommitted changes. Press again to close any diff. |
+| `Space gD` | Diff against a branch you pick, or a commit or range you type |
+| `Space gl` / `Space gf` | History of the repo / file |
+| `Space gb` | Branches |
+| `]h` / `[h` | Next / previous change |
+| **Test** | |
+| `Space tn` / `Space tf` / `Space ta` | Run the nearest test / the file / all |
+| `Space tr` | Run the last test again |
+| `Space to` / `Space ts` | Output / summary |
+| **Debug** | |
+| `F5` | Start or continue |
+| `F10` / `F11` / `F12` | Step over / into / out |
+| `Space db` / `Space dB` | Breakpoint / with a condition |
+| `Space dr` | Console |
+| **Edit** | |
+| `af` `if` `ac` `ic` `aa` `ia` | Around or inside a function, class or argument |
+| `]m` / `[m` / `]]` / `[[` | Next or previous function / class |
+| `Space a` / `Space A` | Swap the argument with the next / previous one |
+| `ys` / `ds` / `cs` | Add, delete or change surrounding quotes and brackets |
+| `Ctrl+n` (insert) | Open completion, since tmux takes `Ctrl+Space` |
+| `Space mr` | Toggle rendered Markdown |
+| **Files** | |
+| `Space w` | Save, which also formats |
+| `Space q` / `Space Q` | Close the window / quit, asking about unsaved files |
+| `Space bd` / `Space bD` | Close the buffer / all buffers |
 
-Formatter binaries (optional — conform falls back to LSP if absent):
+## Language tools
 
-| Filetype | Formatter | Install |
-|--------- |---------- |---------|
-| Lua | stylua | `brew install stylua` |
-| Go | goimports (+ gofmt) | `go install golang.org/x/tools/cmd/goimports@latest` |
-| Rust | rustfmt | `rustup component add rustfmt` |
-| Shell | shfmt | `brew install shfmt` |
-| JS/TS/JSON/YAML/HTML/CSS/Markdown | prettierd / prettier (YAML fallback: yamlls) | `brew install prettierd prettier` |
-| TOML | tombi (LSP) | installed with the language server |
-
-bash-language-server only formats with `shfmt` and only lints with `shellcheck`
-(`brew install shellcheck`); without them it advertises both and does nothing.
-yaml-language-server only formats because `lsp/yamlls.lua` sends `yaml.format.enable`.
-
-### Language servers
-
-All LSP servers are installed **explicitly** — Neovim does not download or manage them.
-
-| Language       | Server                         | Install                                    |
-|--------------- |------------------------------- |--------------------------------------------|
-| Go             | gopls                          | `brew install gopls`                       |
-| Rust           | rust-analyzer                  | `rustup component add rust-analyzer clippy` (checks run `cargo clippy`) |
-| TypeScript/JS  | typescript-language-server     | `npm i -g typescript typescript-language-server` |
-| Angular        | @angular/language-server       | `npm i -g @angular/language-server`        |
-| Bash/Zsh       | bash-language-server           | `npm i -g bash-language-server`            |
-| JSON/HTML/CSS  | vscode-{json,html,css}-language-server | `npm i -g vscode-langservers-extracted` (JSON schemas come from SchemaStore.nvim) |
-| YAML           | yaml-language-server           | `brew install yaml-language-server`        |
-| TOML           | tombi                          | `brew install tombi`                       |
-| Lua            | lua-language-server            | `brew install lua-language-server`         |
-| Erlang         | elp (+ eqwalizer)              | `brew install erlang-language-platform`, then `elp-eqwalizer-sync` after every upgrade (see `.zshrc`) |
-| C#             | Roslyn (via roslyn.nvim)       | Requires .NET SDK (see below)              |
-
-Each server is one file under `nvim/lsp/<name>.lua`. The active list is enabled in `init.lua` via `vim.lsp.enable`; Neovim skips a server whose binary isn't executable when it would start (logged in `:LspLog`). Add a server by dropping a file in `nvim/lsp/` and adding its name to that list.
-
-### C# (Roslyn)
-
-C# uses **Roslyn** via `seblyng/roslyn.nvim`. Requires the .NET SDK (`dotnet --info`) and the server as a global dotnet tool on PATH (`~/.dotnet/tools`):
+Neovim skips a missing language server without a message; `:checkhealth vim.lsp` shows what is running. Files are formatted on save.
 
 ```sh
-dotnet tool install -g roslyn-language-server --prerelease   # update: dotnet tool update -g ...
+# Web and React Native
+brew install typescript-language-server vscode-langservers-extracted prettier prettierd
+npm install -g @angular/language-server
+# Shell, YAML, TOML, Lua, XML
+brew install bash-language-server shellcheck shfmt yaml-language-server tombi \
+  lua-language-server stylua libxml2
+# Go
+brew install go gopls delve && go install golang.org/x/tools/cmd/goimports@latest
+# Rust
+rustup component add rust-analyzer clippy rustfmt
+# C#
+dotnet tool install -g roslyn-language-server --prerelease
+# Erlang
+brew install erlang-language-platform && elp-eqwalizer-sync
 ```
 
-`lua/plugins/roslyn.lua` sets its own `roslyn-language-server --stdio ...` cmd with `vim.lsp.config` *before* roslyn.nvim's `plugin/` file runs (`vim.pack.add(..., { load = false })`, then `packadd`). That file calls `vim.lsp.enable("roslyn")`, which starts the client immediately; if the override came later, the plugin's default cmd (`roslyn-language-server --daemon-mode ...`) would start instead. roslyn.nvim's README requires server 5.12.0 or newer for `--daemon-mode`; older servers exit with `Unrecognized command or argument '--daemon-mode'`.
+**Install Node-based servers with Homebrew, not npm.** `npm install -g` adds them to one Node version only, so they disappear in a project whose `.nvmrc` makes fnm switch to another. The Angular server has no Homebrew formula and has to be installed once per Node version.
 
-### Debuggers (DAP)
+**Erlang:** run `elp-eqwalizer-sync` again after each upgrade of `erlang-language-platform`.
 
-| Language      | Adapter          | Install                                          |
-|-------------- |----------------- |--------------------------------------------------|
-| Go            | delve            | `brew install delve`                             |
-| TypeScript/JS | vscode-js-debug  | Release tarball (see below)                      |
-| C#            | netcoredbg       | Build from source (see below)                    |
+**LESS** has completion, errors and formatting like CSS and SCSS, but is highlighted by Vim's older syntax rules: nvim-treesitter has no LESS parser.
 
-**vscode-js-debug:** nvim-dap talks to its DAP server directly (`pwa-node` server adapter); it is configured only when `~/.local/share/nvim/dap/js-debug/src/dapDebugServer.js` exists.
+### Tests
+
+| Language | Runner | Used when |
+|---|---|---|
+| JS/TS | Jest, Vitest | `package.json` depends on it |
+| JS/TS | `node --test` | The test file imports `node:test` |
+| Rust | `cargo test` | Always. The first run waits until rust-analyzer has loaded the project. |
+| Go | `go test` | |
+| C# | `dotnet test` | |
+
+For `node --test`, `--import` and `--require` flags are copied from the `test` script in `package.json`, so path aliases work as they do in `npm test`.
+
+### Debuggers
+
+Go works once `delve` is installed. The other two are manual.
+
+JavaScript and TypeScript, using the [vscode-js-debug](https://github.com/microsoft/vscode-js-debug) release:
+
 ```sh
 mkdir -p ~/.local/share/nvim/dap
 gh release download -R microsoft/vscode-js-debug -p 'js-debug-dap-*.tar.gz' -D /tmp
 tar -xzf /tmp/js-debug-dap-*.tar.gz -C ~/.local/share/nvim/dap
 ```
 
-**netcoredbg (macOS arm64):**
+C#, building [netcoredbg](https://github.com/Samsung/netcoredbg) from source:
+
 ```sh
-brew install cmake ninja llvm
-mkdir -p ~/Code/tools && cd ~/Code/tools
-git clone https://github.com/Samsung/netcoredbg.git
-cd netcoredbg && git checkout 3.1.3-1062
-mkdir build && cd build
-cmake .. -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/.local/netcoredbg"
-ninja install
+brew install cmake ninja
+git clone https://github.com/Samsung/netcoredbg.git ~/Code/tools/netcoredbg
+cd ~/Code/tools/netcoredbg && git checkout 3.1.3-1062
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/.local/netcoredbg"
+ninja -C build install
 mkdir -p ~/.local/bin
-ln -sf "$HOME/.local/netcoredbg/netcoredbg" "$HOME/.local/bin/netcoredbg"
+ln -sf ~/.local/netcoredbg/netcoredbg ~/.local/bin/netcoredbg
 ```
 
-### Testing (Neotest)
+## Change the Neovim config
 
-Neotest provides unified test execution for Go and .NET:
+- **Add a plugin:** add it to `vim.pack.add` in `nvim/lua/core/pack.lua` and its setup to `nvim/lua/plugins/`.
+- **Update plugins:** run `:lua vim.pack.update()` and commit `nvim/nvim-pack-lock.json`.
+- **Add a language server:** add `nvim/lsp/<name>.lua` and its name to the list in `nvim/init.lua`. Rust and C# are not in the list because rustaceanvim and roslyn.nvim start their own servers.
+- **Change a formatter:** edit `nvim/lua/plugins/conform.lua`.
+- **Run the config's own tests**, which print nothing when they pass:
 
-- `<leader>tn` — run nearest test
-- `<leader>tf` — run file tests
-- `<leader>ta` — run all tests (`dotnet test src` when `src/` exists)
-- `<leader>ts` — toggle summary panel
-- `<leader>to` — open output window
-- `<leader>tr` — re-run last test
-
-Add .NET suite root overrides in `lua/plugins/neotest.lua`.
-
-### Tests
-
-Headless Lua scripts in `nvim/tests/`. Run them from the repo root:
-```sh
-for t in nvim/tests/*.lua; do nvim --clean --headless -l "$t" || echo "FAIL $t"; done
-```
-No output means every test passed; a failing test prints its assertion and exits non-zero.
-
----
-
-## Keybindings
-
-### tmux
-
-| Key                        | Action                    |
-|--------------------------- |---------------------------|
-| `Ctrl+Space`               | Prefix                    |
-| `Ctrl+h/j/k/l`             | Focus pane (or Neovim split) |
-| `prefix+H/J/K/L`           | Resize pane; repeat the letter without the prefix |
-| `prefix+E`                 | Even out all panes without moving them |
-| `prefix+v`                 | Split horizontal          |
-| `prefix+h`                 | Split vertical            |
-| `prefix+f`                 | Session picker (fzf popup); a name that matches nothing creates that session |
-| `prefix+c`                 | New window in `$HOME`     |
-| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous session; hold `Ctrl` for a popup, release to switch, `Esc` to cancel (macOS; elsewhere it switches at once) |
-| `prefix+R`                 | Rename session            |
-
-New windows start in `$HOME`; splits open in the current directory.
-
-### Neovim
-
-Leader is `Space`.
-
-| Key              | Action                          |
-|----------------- |---------------------------------|
-| `<leader>w`      | Write buffer                    |
-| `<leader>q` / `<leader>Q` | Quit window / quit all (asks about unsaved files) |
-| `<leader>bd` / `<leader>bD` | Close buffer / close all   |
-| `gd` / `gr` / `gi` / `gy` | Go to definition / references / implementation / type definition (LSP) |
-| `K` / `<C-S>` (insert) | Docs and types / function parameters (LSP) |
-| `<leader>ca` / `<leader>cr` | Code action / rename (LSP) |
-| `<leader>cd` / `<leader>cl` | Show error on this line / run code lens |
-| `<leader>cf` / `<leader>ch` | Format buffer / toggle inlay hints |
-| `<leader>ff`     | Find files (Telescope)          |
-| `<leader>fg`     | Live grep (Telescope)           |
-| `<leader><leader>` | Buffers (Telescope)           |
-| `<leader>fs` / `<leader>fS` | Find symbol in file / project (LSP) |
-| `<leader>fh`     | Help (Telescope)                |
-| `<leader>e`      | File tree (nvim-tree)           |
-| `<leader>ft`     | Find TODOs (todo-comments)      |
-| `]h` / `[h`      | Next/prev git hunk (gitsigns)   |
-| `]t` / `[t`      | Next/prev TODO comment          |
-| `<leader>gg`     | Git status (Neogit)             |
-| `<leader>gd`     | Diff uncommitted changes, or close any open Diffview |
-| `<leader>gD`     | Pick a branch to compare with, or type a commit or range (Diffview) |
-| `<leader>gl` / `<leader>gf` | Repo history (Telescope) / file history (Diffview) |
-| `<leader>gb`     | Branches (Telescope)            |
-| `<leader>mr`     | Toggle markdown render          |
-| `af` / `if` / `ac` / `ic` / `aa` / `ia` | Textobjects: a/in function / class / argument |
-| `]m` / `[m` / `]]` / `[[` | Next/prev function / class (treesitter motion) |
-| `<leader>a` / `<leader>A` | Swap parameter with next / prev |
-| `ys` / `ds` / `cs` | Add / delete / change surround (nvim-surround) |
-| `<leader>lR`     | Restart Roslyn (C# buffers)     |
-| `[d` / `]d` / `<C-W>d` | Prev / next / float diagnostic |
-| `<leader>xx` / `<leader>xX` | Trouble: workspace / buffer diagnostics |
-| `<leader>xq` / `<leader>xl` | Trouble: quickfix / location list |
-| `<leader>tn` / `<leader>tf` / `<leader>ta` / `<leader>tr` | Run nearest test / file / all / last (neotest) |
-| `<leader>to` / `<leader>ts` | Test output / summary   |
-| `<F5>`           | DAP continue                    |
-| `<F10>/<F11>/<F12>` | DAP step over/into/out       |
-| `<leader>db` / `<leader>dB` | Toggle / conditional breakpoint |
-| `<leader>dr`     | DAP REPL                        |
-| `Ctrl+h/j/k/l`   | Navigate vim/tmux panes         |
-| `<Esc>`          | Clear search highlight          |
-
-The LSP keys exist only in buffers with a language server. The `gr`-prefixed Neovim defaults are removed so that `gr` responds at once. `<C-n>` opens completion, since tmux takes `<C-Space>`.
-
-### zsh
-
-| Key       | Action                           |
-|---------- |----------------------------------|
-| `p`       | Project picker (`cproj`)         |
-| `Ctrl+P`  | Project picker widget (replaces previous-history) |
-| `Ctrl+R`  | fzf history search               |
-| `Ctrl+T`  | fzf file picker                  |
-| `Alt+C`   | fzf cd into subdirectory         |
-
-`fzf --zsh` and `codex completion zsh` output is cached and regenerated only when the binary changes (`_zsh_cache` in `.zshrc`). To force a rebuild, delete `~/.cache/zsh/fzf.zsh` or `zsh/oh-my-zsh/cache/completions/_codex*`.
-
-### yabai / skhd (macOS)
-
-| Key                       | Action                    |
-|-------------------------- |---------------------------|
-| `Alt+h/j/k/l`            | Focus window              |
-| `Shift+Alt+h/j/k/l`      | Move window               |
-| `Ctrl+Alt+h/j/k/l`       | Resize window             |
-| `Ctrl+Alt+e`             | Balance layout             |
-| `Shift+Alt+Space`        | Toggle float + border      |
-| `Alt+f`                  | Zoom fullscreen            |
-| `Shift+Alt+f`            | macOS native fullscreen    |
-| `Alt+Shift+1..5`         | Move window to space 1-5   |
-
-**Note:** Space-movement keybindings (`Alt+Shift+1..5`) require the [yabai scripting addition](https://github.com/koekeishiya/yabai/wiki/Installing-yabai-(latest-release)#configure-scripting-addition) to be enabled. You must also grant Accessibility permissions to yabai/skhd (System Settings → Privacy & Security → Accessibility).
-
----
-
-## Security
-
-- `gh/hosts.yml` is gitignored — `gh auth login` writes tokens into it. If a token ever gets committed, rotate it immediately and scrub git history.
-- `.env` and `.env.local` are in the global gitignore.
-
----
-
-## Health checks
-
-```sh
-# CLI tools
-command -v nvim rg fd fzf gopls rust-analyzer lua-language-server dlv netcoredbg
-
-# Neovim
-nvim -c ':checkhealth'
-```
-
----
-
-## Maintenance
-
-- Homebrew: `brew update && brew upgrade`
-- Neovim plugins: `:lua vim.pack.update()` (commit the updated `nvim-pack-lock.json`)
-- tmux plugins: `prefix + U`
-- Add/remove LSP servers: add/remove a file in `lua/lsp/` and update the list in `init.lua`
-- Add/remove DAP adapters: edit `lua/plugins/dap.lua`
+  ```sh
+  for t in nvim/tests/*.lua; do nvim --clean --headless -l "$t" || echo "FAIL $t"; done
+  ```

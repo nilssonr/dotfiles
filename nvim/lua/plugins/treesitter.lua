@@ -19,6 +19,8 @@ require("nvim-treesitter").install({
     "erlang",
     "bash",
     "html",
+    "css",
+    "scss",
     "markdown",
     "markdown_inline",
 })
