@@ -114,10 +114,8 @@ fi
 # ===============================================================
 # fzf prints the query on line 1 and the picked id on line 2. It exits with 1
 # when nothing matches, which means the query is the name of a new session.
-# Alt+Enter prints only the query, to create a session even when others match.
 code=0
-out="$(run_fzf --prompt='session> ' --print-query \
-  --bind 'alt-enter:print-query')" || code=$?
+out="$(run_fzf --prompt='session> ' --print-query)" || code=$?
 case "$code" in
   0 | 1) ;;
   130) exit 0 ;; # cancelled

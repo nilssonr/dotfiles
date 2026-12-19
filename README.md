@@ -237,7 +237,7 @@ No output means every test passed; a failing test prints its assertion and exits
 | `prefix+H/J/K/L`           | Resize pane; repeat the letter without the prefix |
 | `prefix+v`                 | Split horizontal          |
 | `prefix+h`                 | Split vertical            |
-| `prefix+f`                 | Session picker (fzf popup); a name that matches nothing creates that session, `Alt+Enter` creates it even if others match |
+| `prefix+f`                 | Session picker (fzf popup); a name that matches nothing creates that session |
 | `prefix+c`                 | New window in `$HOME`     |
 | `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous session; hold `Ctrl` for a popup, release to switch, `Esc` to cancel (macOS; elsewhere it switches at once) |
 | `prefix+R`                 | Rename session            |
