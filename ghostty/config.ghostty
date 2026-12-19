@@ -24,3 +24,8 @@ scrollback-limit-lines = 100000
 # Alacritty's ToggleSimpleFullscreen
 macos-non-native-fullscreen = true
 keybind = super+shift+f=toggle_fullscreen
+
+# Send Ctrl+Tab / Ctrl+Shift+Tab to tmux (session cycling) instead of switching
+# Ghostty tabs; Cmd+Shift+[ and ] still do that.
+keybind = ctrl+tab=csi:27;5;9~
+keybind = ctrl+shift+tab=csi:27;6;9~

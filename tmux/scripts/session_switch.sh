@@ -4,11 +4,16 @@ set -eu # exit on error or unset variable
 # ===============================================================
 # Session Picker (fzf)
 # ===============================================================
+# GitHub Dark Dimmed, same palette as tmux.conf; -1 keeps the popup's background.
+colors='dark,fg:#adbac7,bg:-1,hl:#539bf5,fg+:#adbac7,bg+:#2d333b,hl+:#6cb6ff'
+colors="$colors,gutter:-1,prompt:#539bf5,pointer:#539bf5,info:#636e7b"
+colors="$colors,border:#545d68,separator:#545d68,scrollbar:#545d68"
+
 # Capture query + selection; fzf prints query on line 1 and selection on line 3.
 out="$(
   # List sessions by name only.
   tmux list-sessions -F '#{session_name}' 2>/dev/null \
-  | fzf --reverse --prompt='session> ' \
+  | fzf --reverse --prompt='session> ' --color="$colors" \
         --print-query --expect=enter \
         --preview 'tmux capture-pane -ep -t {} 2>/dev/null | tail -200'
 )" || exit 0 # exit cleanly if fzf is cancelled
