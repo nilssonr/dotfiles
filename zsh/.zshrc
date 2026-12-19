@@ -107,30 +107,6 @@ alias kx='kubectx'
 alias kns='kubens'
 alias vim='nvim'
 
-# Claude launchers. An optional first arg that doesn't start with '-' is a
-# session name, recorded in OTEL_RESOURCE_ATTRIBUTES.
-# Usage: agent [session-name] [claude-flags...]
-#        poirot [session-name] [claude-flags...]
-# Internal: _claude_run <otel-agent> [claude-args...] -- [session-name] [flags...]
-_claude_run() {
-  local otel_attrs="agent=$1"
-  shift
-  local -a pre=()
-  while (( $# )) && [[ $1 != -- ]]; do
-    pre+=("$1")
-    shift
-  done
-  (( $# )) && shift
-  if [[ -n ${1:-} && $1 != -* ]]; then
-    otel_attrs+=",session_name=${1// /_}"
-    shift
-  fi
-  OTEL_RESOURCE_ATTRIBUTES="$otel_attrs" \
-    claude "${pre[@]}" --plugin-dir ~/Code/nilssonr/claude-ops --dangerously-skip-permissions "$@"
-}
-agent()  { _claude_run claude -- "$@" }
-poirot() { _claude_run poirot --agent claude-ops:hercule-poirot -- "$@" }
-
 # Project picker: repos one level under ~/Code/*/
 _cproj_select() {
   local -a dirs=("$HOME"/Code/*/*(N/))

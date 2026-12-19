@@ -26,6 +26,8 @@ require("conform").setup({
         rust = { "rustfmt" },
         html = prettier,
         css = prettier,
+        scss = prettier,
+        less = prettier,
         markdown = prettier,
         xml = { "xmllint_nodecl" },
         erlang = { "erlfmt" },
