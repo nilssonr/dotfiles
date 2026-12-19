@@ -21,7 +21,7 @@ require("core.pack")
 -- isn't executable when it would start (logged to :LspLog), so no PATH
 -- check is needed here. Rust and C# are missing on purpose: rustaceanvim and
 -- roslyn.nvim start their own servers.
-vim.lsp.enable({ "gopls", "ts_ls", "angularls", "yamlls", "tombi", "jsonls", "html", "cssls", "bashls", "lua_ls", "elp" })
+vim.lsp.enable({ "gopls", "ts_ls", "eslint", "angularls", "yamlls", "tombi", "jsonls", "html", "cssls", "bashls", "lua_ls", "elp" })
 
 -- Startup screen
 vim.api.nvim_create_autocmd("VimEnter", {
