@@ -238,6 +238,7 @@ No output means every test passed; a failing test prints its assertion and exits
 | `prefix+v`                 | Split horizontal          |
 | `prefix+h`                 | Split vertical            |
 | `prefix+f`                 | Session picker (fzf popup)|
+| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous session |
 | `prefix+C`                 | New session (prompt)      |
 | `prefix+R`                 | Rename session            |
 
