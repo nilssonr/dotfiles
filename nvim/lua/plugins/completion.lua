@@ -1,7 +1,8 @@
 -- ===============================================================
 -- Completion — blink.cmp
 -- ===============================================================
--- LSP-only completion with CR to accept, Tab/S-Tab to navigate.
+-- LSP-only completion with CR to accept, Tab/S-Tab to navigate. <C-n> also
+-- opens the menu, because tmux uses <C-Space> as its prefix.
 
 require("blink.cmp").setup({
     keymap = {
@@ -11,7 +12,7 @@ require("blink.cmp").setup({
         ["<CR>"] = { "accept", "fallback" },
         ["<Tab>"] = { "select_next", "fallback" },
         ["<S-Tab>"] = { "select_prev", "fallback" },
-        ["<C-n>"] = { "select_next", "fallback" },
+        ["<C-n>"] = { "select_next", "show", "fallback" },
         ["<C-p>"] = { "select_prev", "fallback" },
     },
     sources = {

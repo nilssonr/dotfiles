@@ -2,7 +2,7 @@
 -- Intent — Startup screen
 -- ===============================================================
 -- Shows a centered motivational prompt when Neovim starts with no arguments.
--- Auto-dismissed on first buffer or insert action.
+-- Goes away when a file opens in its window.
 
 local M = {}
 
@@ -14,6 +14,8 @@ function M.show()
     local buf = vim.api.nvim_create_buf(false, true)
 
     vim.bo[buf].buftype = "nofile"
+    -- Removes the buffer once no window shows it. Don't delete it from an autocmd:
+    -- that also closes windows still showing it, which broke Diffview.
     vim.bo[buf].bufhidden = "wipe"
     vim.bo[buf].swapfile = false
     vim.bo[buf].modifiable = true
@@ -47,18 +49,6 @@ function M.show()
 
     -- Remove cursor distraction
     vim.cmd("normal! gg")
-
-    vim.api.nvim_create_autocmd(
-        { "BufRead", "BufNewFile", "InsertEnter" },
-        {
-            once = true,
-            callback = function()
-                if vim.api.nvim_buf_is_valid(buf) then
-                    vim.api.nvim_buf_delete(buf, { force = true })
-                end
-            end,
-        }
-    )
 end
 
 return M

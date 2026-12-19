@@ -1,18 +1,17 @@
 -- ===============================================================
 -- Keymaps — Global and LSP buffer-local key bindings
 -- ===============================================================
--- 0.12 default LSP keymaps (:h lsp-defaults): gra (code action),
--- gri (implementation), grn (rename), grr (references), grt (type
--- definition), grx (run codelens), gO (document symbols), K (hover),
--- <C-S> (signature help, insert), v_an/v_in (selection range), gx (links).
--- Go-to-definition is <C-]> via 'tagfunc'. Diagnostics: [d/]d, <C-W>d.
+-- LSP: g + letter goes somewhere, <leader>c + letter changes code.
+-- Neovim defaults still in use (:h lsp-defaults): K (hover), <C-S> (signature
+-- help, insert), gO (document symbols), v_an/v_in (selection range), gx
+-- (links), [d/]d (diagnostics).
 
 local map = vim.keymap.set
 
 -- Basic
 map("n", "<leader>w", "<cmd>w<cr>", { desc = "Write" })
 map("n", "<leader>q", "<cmd>q<cr>", { desc = "Quit" })
-map("n", "<leader>Q", "<cmd>qa!<cr>", { desc = "Quit all (force)" })
+map("n", "<leader>Q", "<cmd>confirm qa<cr>", { desc = "Quit all (asks about unsaved files)" })
 
 -- Delete to black hole so yanked text isn't overwritten
 map("x", "x", '"_d', { desc = "Delete without yanking" })
@@ -32,11 +31,41 @@ map("n", "<leader>cf", function()
     require("core.format").format_current_buffer()
 end, { desc = "Format buffer" })
 
--- LSP keymaps (buffer-local, set once per buffer)
+-- Show the full diagnostic for the current line
+map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Show error on this line" })
+
+-- The default gr* keymaps would make gr wait for 'timeoutlen'
+for _, lhs in ipairs({ "gra", "gri", "grn", "grr", "grt", "grx" }) do
+    pcall(vim.keymap.del, "n", lhs)
+end
+pcall(vim.keymap.del, "x", "gra")
+
+-- Telescope pickers; a single result is opened directly
+local function pick(name)
+    return function()
+        require("telescope.builtin")[name]()
+    end
+end
+
+-- LSP keymaps (buffer-local, so gd, gr and gi keep their built-in meaning elsewhere)
 vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(args)
         local bufnr = args.buf
         local client = vim.lsp.get_client_by_id(args.data.client_id)
+
+        local function lsp_map(mode, lhs, rhs, desc)
+            vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
+        end
+
+        lsp_map("n", "gd", pick("lsp_definitions"), "Go to definition")
+        lsp_map("n", "gr", pick("lsp_references"), "Go to references")
+        lsp_map("n", "gi", pick("lsp_implementations"), "Go to implementation")
+        lsp_map("n", "gy", pick("lsp_type_definitions"), "Go to type definition")
+        lsp_map("n", "<leader>fs", pick("lsp_document_symbols"), "Find symbol in file")
+        lsp_map("n", "<leader>fS", pick("lsp_dynamic_workspace_symbols"), "Find symbol in project")
+        lsp_map("n", "<leader>cr", vim.lsp.buf.rename, "Rename")
+        lsp_map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "Code action")
+        lsp_map("n", "<leader>cl", vim.lsp.codelens.run, "Run code lens")
 
         if client and client.name == "roslyn" then
             vim.keymap.set("n", "<leader>lR", "<cmd>lsp restart roslyn<cr>", { buffer = bufnr, desc = "Restart Roslyn" })
@@ -54,7 +83,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 vim.lsp.inlay_hint.enable(true)
 
 -- Toggle inlay hints globally
-map("n", "<leader>ci", function()
+map("n", "<leader>ch", function()
     vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = 0 }))
 end, { desc = "Toggle inlay hints" })
 

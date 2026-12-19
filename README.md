@@ -209,8 +209,8 @@ Neotest provides unified test execution for Go and .NET:
 
 - `<leader>tn` — run nearest test
 - `<leader>tf` — run file tests
-- `<leader>ts` — run suite (`dotnet test src` when `src/` exists)
-- `<leader>tS` — toggle summary panel
+- `<leader>ta` — run all tests (`dotnet test src` when `src/` exists)
+- `<leader>ts` — toggle summary panel
 - `<leader>to` — open output window
 - `<leader>tr` — re-run last test
 
@@ -252,37 +252,38 @@ Leader is `Space`.
 | Key              | Action                          |
 |----------------- |---------------------------------|
 | `<leader>w`      | Write buffer                    |
-| `<leader>q` / `<leader>Q` | Quit window / quit all (force) |
+| `<leader>q` / `<leader>Q` | Quit window / quit all (asks about unsaved files) |
 | `<leader>bd` / `<leader>bD` | Close buffer / close all   |
-| `<leader>cf`     | Format buffer                   |
+| `gd` / `gr` / `gi` / `gy` | Go to definition / references / implementation / type definition (LSP) |
+| `K` / `<C-S>` (insert) | Docs and types / function parameters (LSP) |
+| `<leader>ca` / `<leader>cr` | Code action / rename (LSP) |
+| `<leader>cd` / `<leader>cl` | Show error on this line / run code lens |
+| `<leader>cf` / `<leader>ch` | Format buffer / toggle inlay hints |
 | `<leader>ff`     | Find files (Telescope)          |
 | `<leader>fg`     | Live grep (Telescope)           |
 | `<leader><leader>` | Buffers (Telescope)           |
+| `<leader>fs` / `<leader>fS` | Find symbol in file / project (LSP) |
 | `<leader>fh`     | Help (Telescope)                |
-| `<leader>fb`     | File browser (nvim-tree)        |
+| `<leader>e`      | File tree (nvim-tree)           |
 | `<leader>ft`     | Find TODOs (todo-comments)      |
 | `]h` / `[h`      | Next/prev git hunk (gitsigns)   |
 | `]t` / `[t`      | Next/prev TODO comment          |
-| `<leader>gd`     | Diffview toggle (working tree)  |
-| `<leader>gc`     | Diffview compare against rev/branch (prompt) |
-| `<leader>gh` / `<leader>gf` | Diffview repo / current-file history |
-| `<leader>gb` / `<leader>gl` / `<leader>gC` | Git branches / commits / current-file commits (Telescope) |
-| `<leader>gg`     | Neogit                          |
+| `<leader>gg`     | Git status (Neogit)             |
+| `<leader>gd`     | Diff uncommitted changes, or close any open Diffview |
+| `<leader>gD`     | Pick a branch to compare with, or type a commit or range (Diffview) |
+| `<leader>gl` / `<leader>gf` | Repo history (Telescope) / file history (Diffview) |
+| `<leader>gb`     | Branches (Telescope)            |
 | `<leader>mr`     | Toggle markdown render          |
 | `af` / `if` / `ac` / `ic` / `aa` / `ia` | Textobjects: a/in function / class / argument |
 | `]m` / `[m` / `]]` / `[[` | Next/prev function / class (treesitter motion) |
 | `<leader>a` / `<leader>A` | Swap parameter with next / prev |
 | `ys` / `ds` / `cs` | Add / delete / change surround (nvim-surround) |
-| `<C-]>` / `grr` / `gri` / `grt` | LSP definition / references / implementation / type definition |
-| `grn` / `gra` / `K` / `<C-S>` / `grx` | LSP rename / code action / hover / signature / run codelens |
-| `<leader>ci`     | Toggle inlay hints              |
 | `<leader>lR`     | Restart Roslyn (C# buffers)     |
 | `[d` / `]d` / `<C-W>d` | Prev / next / float diagnostic |
 | `<leader>xx` / `<leader>xX` | Trouble: workspace / buffer diagnostics |
-| `<leader>xr` / `<leader>xs` | Trouble: LSP references / document symbols |
 | `<leader>xq` / `<leader>xl` | Trouble: quickfix / location list |
-| `<leader>tn` / `<leader>tf` / `<leader>ts` / `<leader>tr` | Run nearest test / file / suite / last (neotest) |
-| `<leader>to` / `<leader>tS` | Test output / summary   |
+| `<leader>tn` / `<leader>tf` / `<leader>ta` / `<leader>tr` | Run nearest test / file / all / last (neotest) |
+| `<leader>to` / `<leader>ts` | Test output / summary   |
 | `<F5>`           | DAP continue                    |
 | `<F10>/<F11>/<F12>` | DAP step over/into/out       |
 | `<leader>db` / `<leader>dB` | Toggle / conditional breakpoint |
@@ -290,7 +291,7 @@ Leader is `Space`.
 | `Ctrl+h/j/k/l`   | Navigate vim/tmux panes         |
 | `<Esc>`          | Clear search highlight          |
 
-LSP and diagnostic navigation use Neovim 0.12 built-in defaults (`g r`-prefixed maps).
+The LSP keys exist only in buffers with a language server. The `gr`-prefixed Neovim defaults are removed so that `gr` responds at once. `<C-n>` opens completion, since tmux takes `<C-Space>`.
 
 ### zsh
 
