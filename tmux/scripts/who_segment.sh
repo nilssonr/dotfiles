@@ -14,9 +14,10 @@ pid="$client_pid" # current PID in traversal
 # ===============================================================
 while [ "$pid" -gt 1 ] 2>/dev/null; do
   comm="$(ps -o comm= -p "$pid" 2>/dev/null | awk '{print $1}')" # command name
+  comm="${comm##*/}" # macOS prints the full path
 
   case "$comm" in
-    sshd|sshd:*)
+    sshd|sshd:*|sshd-session|sshd-session:*) # sshd-session: OpenSSH 9.8+
       # $USER is typically set; fall back to whoami if needed.
       u="${USER:-$(whoami)}" # username
       h="$(hostname -s 2>/dev/null || hostname 2>/dev/null)" # short hostname
