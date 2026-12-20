@@ -1,5 +1,5 @@
 #!/bin/sh
-# Prints "user@host | " only when the tmux client appears to be running under sshd.
+# Prints "user@host  " only when the tmux client appears to be running under sshd.
 
 # ===============================================================
 # Resolve Client Process Tree
@@ -21,7 +21,7 @@ while [ "$pid" -gt 1 ] 2>/dev/null; do
       # $USER is typically set; fall back to whoami if needed.
       u="${USER:-$(whoami)}" # username
       h="$(hostname -s 2>/dev/null || hostname 2>/dev/null)" # short hostname
-      printf "#[fg=#768390]%s@%s#[fg=#768390] | " "$u" "$h" # render user@host
+      printf "#[fg=#768390]%s@%s  " "$u" "$h" # render user@host
       exit 0
       ;;
   esac
