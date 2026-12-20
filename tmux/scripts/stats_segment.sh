@@ -12,8 +12,8 @@
 INTERVAL=2
 BUSY=1048576 # bytes per second, in either direction
 
-# First active interface with an IPv4 address. VPN tunnels have none that
-# ipconfig knows of, so this stays on the Wi-Fi or Ethernet underneath.
+# First active interface with an IPv4 address. VPN tunnels usually have none
+# that ipconfig knows of, so this mostly stays on the Wi-Fi or Ethernet underneath.
 iface=""
 for i in $(scutil --nwi | sed -n 's/^Network interfaces: //p'); do
   ipconfig getifaddr "$i" >/dev/null 2>&1 && iface="$i" && break
@@ -29,7 +29,8 @@ counters() {
     [ -n "$iface" ] && netstat -ibn -I "$iface"
     ioreg -l -rc IOBlockStorageDriver -d 2 -w 0
   } | awk -v disk="$disk" '
-    /<Link#/ { rx = $7; tx = $10 }
+    # Counted from the right: tunnels have no Address column
+    /<Link#/ { rx = $(NF - 4); tx = $(NF - 1) }
     match($0, /"Bytes \(Read\)"=[0-9]+/) { dr = substr($0, RSTART + 15, RLENGTH - 15) }
     match($0, /"Bytes \(Write\)"=[0-9]+/) { dw = substr($0, RSTART + 16, RLENGTH - 16) }
     # Each driver lists its counters first, then the disk they belong to
