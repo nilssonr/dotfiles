@@ -1,6 +1,6 @@
 # Dotfiles
 
-Config for Ghostty, tmux, Neovim, zsh, yabai and skhd on an Apple Silicon Mac. Each folder is symlinked to `~/.config/<name>`, so an edit in this repo is an edit to the live config.
+Config for Ghostty, tmux, Neovim, zsh, yazi, yabai and skhd on an Apple Silicon Mac. Each folder is symlinked to `~/.config/<name>`, so an edit in this repo is an edit to the live config.
 
 ## Set up a new Mac
 
@@ -9,12 +9,14 @@ Install the Xcode tools (`xcode-select --install`) and [Homebrew](https://brew.s
 ```sh
 git clone https://github.com/nilssonr/dotfiles.git ~/Code/nilssonr/dotfiles
 mkdir -p ~/.config
-for d in ghostty tmux nvim zsh yabai skhd; do
+for d in ghostty tmux nvim zsh yazi yabai skhd; do
   ln -snf ~/Code/nilssonr/dotfiles/$d ~/.config/$d
 done
 echo 'export ZDOTDIR="$HOME/.config/zsh"' > ~/.zshenv
 
 brew install zsh tmux neovim fzf fnm ripgrep fd git gh lazygit tree-sitter llvm make
+# yazi, and what its previews use for video, archives, PDFs and other images
+brew install yazi ffmpeg sevenzip poppler imagemagick
 brew install asmvik/formulae/yabai asmvik/formulae/skhd
 brew install --cask ghostty font-jetbrains-mono-nerd-font
 
@@ -43,6 +45,7 @@ Then:
 | Config | How |
 |---|---|
 | tmux | `tmux source-file ~/.config/tmux/tmux.conf`. Removing a `bind` line does not unbind the key in a running server. |
+| yazi | Quit and start it again |
 | Neovim | Restart it |
 | Ghostty | `Cmd+Shift+,` |
 | zsh | `exec zsh` |
@@ -96,6 +99,25 @@ The prefix is `Ctrl+Space`.
 | `Ctrl+P`, or `p` and Enter | Jump to a project, meaning any folder two levels under `~/Code` |
 | `Ctrl+R` | Search history |
 | `Ctrl+T` | Insert a file path |
+
+### yazi
+
+Start it with `y`, which leaves the shell in the folder yazi was in when you quit. Press `F1` or `~` for every key.
+
+| Key | Action |
+|---|---|
+| `h/j/k/l` | Parent folder, down, up, open |
+| `Space` | Select the file |
+| `y` / `x` / `p` | Copy / cut / paste. `P` pastes over files with the same name. |
+| `d` / `a` / `r` | Move to the Trash / create (end the name with `/` for a folder) / rename |
+| `i` | Quick Look the selected files, or the one under the cursor |
+| `s` / `S` | Find files by name / by content |
+| `z` | Jump to a file or folder with fzf |
+| `t t` | New tab. Use a tmux split for a second panel side by side. |
+| `w` | File transfers in progress. `x` cancels one; `q` or `Esc` closes the list. |
+| `.` | Show hidden files |
+
+Image previews inside tmux need the passthrough lines in `tmux/tmux.conf` and a full `tmux kill-server`; reloading the config is not enough.
 
 ### Neovim
 

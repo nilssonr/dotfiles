@@ -1,0 +1,141 @@
+# GitHub Dark Dimmed, same palette as ghostty/config.ghostty, tmux/tmux.conf and
+# the Neovim colorscheme. Text only: no Nerd Font icons or powerline separators.
+# Palette: bg0=#22272e bg1=#2d333b sel=#373e47 border=#545d68 dim=#636e7b
+#          fg0=#adbac7 blue=#539bf5 green=#57ab5a yellow=#c69026 red=#f47067
+
+[mgr]
+cwd = { fg = "#539bf5" }
+
+find_keyword  = { fg = "#c69026", bold = true }
+find_position = { fg = "#636e7b" }
+
+symlink_target = { fg = "#636e7b" }
+
+marker_copied   = { fg = "#57ab5a", bg = "#57ab5a" }
+marker_cut      = { fg = "#f47067", bg = "#f47067" }
+marker_marked   = { fg = "#39c5cf", bg = "#39c5cf" }
+marker_selected = { fg = "#c69026", bg = "#c69026" }
+
+count_copied   = { fg = "#22272e", bg = "#57ab5a" }
+count_cut      = { fg = "#22272e", bg = "#f47067" }
+count_selected = { fg = "#22272e", bg = "#c69026" }
+
+border_symbol = "│"
+border_style  = { fg = "#545d68" }
+
+# Code previews in the Neovim colorscheme's colors
+syntect_theme = "~/.config/yazi/github-dark-dimmed.tmTheme"
+
+[tabs]
+active    = { fg = "#adbac7", bg = "#2d333b" }
+inactive  = { fg = "#636e7b" }
+sep_inner = { open = " ", close = " " }
+sep_outer = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "#539bf5", bold = true }
+normal_alt  = { fg = "#636e7b" }
+select_main = { fg = "#c69026", bold = true }
+select_alt  = { fg = "#636e7b" }
+unset_main  = { fg = "#f47067", bold = true }
+unset_alt   = { fg = "#636e7b" }
+
+# The cursor row is GitHub's selection blue (accent at 40% over bg0), shown
+# only in the middle column. The parent column marks the folder you are in with
+# a grey bar; the preview column marks nothing.
+[indicator]
+parent  = { bg = "#373e47" }
+current = { fg = "#adbac7", bg = "#2e4c77", bold = true }
+preview = {}
+padding = { open = " ", close = " " }
+
+[status]
+sep_left  = { open = "", close = " " }
+sep_right = { open = " ", close = "" }
+
+perm_sep   = { fg = "#545d68" }
+perm_type  = { fg = "#539bf5" }
+perm_read  = { fg = "#57ab5a" }
+perm_write = { fg = "#c69026" }
+perm_exec  = { fg = "#f47067" }
+
+progress_label  = { fg = "#adbac7" }
+progress_normal = { fg = "#539bf5", bg = "#2d333b" }
+# A failed task tints the whole bar: GitHub's danger red at 40% over bg0
+progress_error  = { fg = "#f47067", bg = "#70393a" }
+
+[which]
+cols            = 3
+mask            = { bg = "#2d333b" }
+cand            = { fg = "#539bf5" }
+rest            = { fg = "#636e7b" }
+desc            = { fg = "#adbac7" }
+separator       = "  "
+separator_style = { fg = "#545d68" }
+
+[confirm]
+border     = { fg = "#545d68" }
+title      = { fg = "#539bf5", bold = true }
+btn_yes    = { fg = "#22272e", bg = "#539bf5" }
+btn_no     = { fg = "#636e7b" }
+btn_labels = [ " [Y]es ", " (N)o " ]
+
+[spot]
+border   = { fg = "#545d68" }
+title    = { fg = "#539bf5", bold = true }
+tbl_col  = { fg = "#636e7b" }
+tbl_cell = { bg = "#373e47" }
+
+[notify]
+title_info  = { fg = "#57ab5a" }
+title_warn  = { fg = "#c69026" }
+title_error = { fg = "#f47067" }
+icon_info   = ""
+icon_warn   = ""
+icon_error  = ""
+
+[pick]
+border   = { fg = "#545d68" }
+active   = { fg = "#539bf5", bg = "#373e47" }
+inactive = {}
+
+[input]
+border   = { fg = "#545d68" }
+title    = { fg = "#539bf5", bold = true }
+selected = { bg = "#373e47" }
+
+[cmp]
+border       = { fg = "#545d68" }
+active       = { bg = "#373e47" }
+inactive     = {}
+icon_file    = ""
+icon_folder  = ""
+icon_command = ""
+
+[tasks]
+border  = { fg = "#545d68" }
+title   = { fg = "#539bf5", bold = true }
+hovered = { bg = "#373e47" }
+
+[help]
+border  = { fg = "#545d68" }
+chord   = { fg = "#539bf5" }
+action  = { fg = "#636e7b" }
+hovered = { bg = "#373e47" }
+
+# Same colors as `ls` (LSCOLORS in zsh/.zshrc): folders blue, links cyan,
+# executables green. Everything else stays in the normal text color.
+[filetype]
+rules = [
+	{ url = "*", is = "orphan", fg = "#f47067" },
+	{ url = "*", is = "link", fg = "#39c5cf" },
+	{ url = "*", is = "exec", fg = "#57ab5a" },
+	{ url = "*/", fg = "#539bf5" },
+]
+
+[icon]
+globs = []
+dirs  = []
+files = []
+exts  = []
+conds = []

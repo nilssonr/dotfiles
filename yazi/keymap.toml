@@ -1,0 +1,9 @@
+[[mgr.prepend_keymap]]
+on   = "i"
+run  = "shell --orphan -- qlmanage -p %s >/dev/null 2>&1"
+desc = "Quick Look the selected files"
+
+[[tasks.prepend_keymap]]
+on   = "q"
+run  = "close"
+desc = "Close task manager"
