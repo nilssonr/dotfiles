@@ -77,7 +77,7 @@
 			<key>name</key>
 			<string>String</string>
 			<key>scope</key>
-			<string>string, string.quoted, string.template, string.regexp</string>
+			<string>string, string.quoted, string.template, string.regexp, punctuation.definition.string</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
