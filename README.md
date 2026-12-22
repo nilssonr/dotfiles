@@ -17,6 +17,7 @@ echo 'export ZDOTDIR="$HOME/.config/zsh"' > ~/.zshenv
 brew install zsh tmux neovim fzf fnm ripgrep fd git gh lazygit tree-sitter llvm make
 # yazi, and what its previews use for video, archives, PDFs and other images
 brew install yazi ffmpeg sevenzip poppler imagemagick
+ya pkg install   # yazi plugins listed in yazi/package.toml
 brew install asmvik/formulae/yabai asmvik/formulae/skhd
 brew install --cask ghostty font-jetbrains-mono-nerd-font
 
@@ -106,16 +107,20 @@ Start it with `y`, which leaves the shell in the folder yazi was in when you qui
 
 | Key | Action |
 |---|---|
-| `h/j/k/l` | Parent folder, down, up, open |
+| `h/j/k/l` | Parent folder, down, up, open (folders and files) |
 | `Space` | Select the file |
-| `y` / `x` / `p` | Copy / cut / paste. `P` pastes over files with the same name. |
+| `y` / `x` / `p` | Copy / cut / paste, into the folder under the cursor if there is one. `P` pastes over files with the same name. Works across yazis in different tmux panes. |
 | `d` / `a` / `r` | Move to the Trash / create (end the name with `/` for a folder) / rename |
 | `i` | Quick Look the selected files, or the one under the cursor |
 | `s` / `S` | Find files by name / by content |
 | `z` | Jump to a file or folder with fzf |
-| `t t` | New tab. Use a tmux split for a second panel side by side. |
+| `\` | Two panes side by side. `Tab` switches pane; `F5` / `F6` copy / move to the other one. |
+| `T` | Maximize or restore the preview |
+| `t t` | New tab |
 | `w` | File transfers in progress. `x` cancels one; `q` or `Esc` closes the list. |
 | `.` | Show hidden files |
+
+Git status shows as a letter after the size: `M` changed, `A` added, `D` deleted, `?` untracked, `U` conflict.
 
 Image previews inside tmux need the passthrough lines in `tmux/tmux.conf` and a full `tmux kill-server`; reloading the config is not enough.
 

@@ -139,3 +139,19 @@ dirs  = []
 files = []
 exts  = []
 conds = []
+
+# Git plugin: letters instead of its default Nerd Font icons
+[git]
+untracked      = { fg = "#636e7b" }
+unstaged       = { fg = "#c69026" }
+staged         = { fg = "#57ab5a" }
+added          = { fg = "#57ab5a" }
+deleted        = { fg = "#f47067" }
+updated        = { fg = "#f47067" }
+ignored_sign   = ""
+untracked_sign = "?"
+unstaged_sign  = "M"
+staged_sign    = "M"
+added_sign     = "A"
+deleted_sign   = "D"
+updated_sign   = "U"

@@ -7,3 +7,40 @@ desc = "Quick Look the selected files"
 on   = "q"
 run  = "close"
 desc = "Close task manager"
+
+[[mgr.prepend_keymap]]
+on   = "l"
+run  = "plugin smart-enter"
+desc = "Enter the folder, or open the file"
+
+[[mgr.prepend_keymap]]
+on   = "p"
+run  = "plugin smart-paste"
+desc = "Paste into the hovered folder, or here"
+
+[[mgr.prepend_keymap]]
+on   = "T"
+run  = "plugin toggle-pane max-preview"
+desc = "Maximize or restore the preview"
+
+# Two panes side by side, Total Commander style. Tab replaces yazi's default
+# Tab (the file info "spot" window).
+[[mgr.prepend_keymap]]
+on   = "\\"
+run  = "plugin split-tabs spl_toggle"
+desc = "Toggle two panes"
+
+[[mgr.prepend_keymap]]
+on   = "<Tab>"
+run  = "plugin split-tabs spl_switch_tab"
+desc = "Switch to the other pane"
+
+[[mgr.prepend_keymap]]
+on   = "<F5>"
+run  = [ "escape --visual", "plugin split-tabs spl_copy" ]
+desc = "Copy to the other pane"
+
+[[mgr.prepend_keymap]]
+on   = "<F6>"
+run  = [ "escape --visual", "plugin split-tabs spl_move" ]
+desc = "Move to the other pane"

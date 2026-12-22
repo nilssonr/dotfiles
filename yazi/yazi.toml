@@ -21,3 +21,14 @@ max_height = 3200
 prepend_previewers = [
 	{ mime = "application/{json,ndjson}", run = "code" },
 ]
+
+# Git status for files and folders (git plugin, set up in init.lua)
+[[plugin.prepend_fetchers]]
+url   = "*"
+run   = "git"
+group = "git"
+
+[[plugin.prepend_fetchers]]
+url   = "*/"
+run   = "git"
+group = "git"
