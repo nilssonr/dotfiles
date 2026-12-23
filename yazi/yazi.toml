@@ -1,0 +1,34 @@
+# Only values that differ from yazi's defaults.
+
+[mgr]
+# Parent, current and preview columns
+ratio = [ 2, 3, 3 ]
+# File sizes on the right of the middle column. Folders show a size only
+# after it has been calculated (e.g. when sorting by size).
+linemode = "size"
+
+[preview]
+wrap = "yes"
+# The defaults (600x900) are small on a Retina screen. Run `ya cache clear`
+# after changing these.
+max_width  = 2400
+max_height = 3200
+
+[plugin]
+# JSON through the code previewer, so it gets the code preview colors instead
+# of jq's. It is shown as written, not reformatted. Keys can't be colored apart
+# from values: yazi's JSON grammar gives both the same scope.
+prepend_previewers = [
+	{ mime = "application/{json,ndjson}", run = "code" },
+]
+
+# Git status for files and folders (git plugin, set up in init.lua)
+[[plugin.prepend_fetchers]]
+url   = "*"
+run   = "git"
+group = "git"
+
+[[plugin.prepend_fetchers]]
+url   = "*/"
+run   = "git"
+group = "git"

@@ -123,6 +123,15 @@ cproj() {
 
 alias p='cproj'
 
+# yazi, staying in the folder it was in when it quits
+y() {
+  local tmp="$(mktemp -t yazi-cwd.XXXXXX)" cwd
+  yazi "$@" --cwd-file="$tmp"
+  IFS= read -r -d '' cwd < "$tmp"
+  [[ -n $cwd && $cwd != $PWD && -d $cwd ]] && builtin cd -- "$cwd"
+  rm -f -- "$tmp"
+}
+
 # Widget form, bound to Ctrl-P (replaces the default up-line-or-history).
 # After cd it accepts an empty line instead of only resetting the prompt:
 # Oh My Zsh's async git_prompt_info is refreshed from precmd, which
